@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#3B35AF">
+  <title>Plans | Ha Ui Hub</title>
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="plans.css">
+  <script src="plans.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to plans</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="Ha Ui Hub home">
+        <span class="monogram" aria-hidden="true">HA<span></span></span> Ha Ui Hub
+      </a>
+      <nav aria-label="Studio">
+        <a href="components.html">Components</a>
+        <a href="plans.html" aria-current="page">Plans</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="shell plans-page">
+    <header class="plans-intro">
+      <h1>Plans</h1>
+      <p>Download a starter HTML card, a Tailwind example, or the full studio source.</p>
+    </header>
+
+    <div class="plans-grid">
+      <article class="plan-card" data-plan="trial" aria-labelledby="trial-name">
+        <h2 id="trial-name">Free Trial</h2>
+        <p class="plan-price">£0.00</p>
+        <ul>
+          <li>Downloadable HTML file</li>
+          <li>Responsive card example</li>
+        </ul>
+        <button class="plan-button" type="button" data-review>Start free trial</button>
+        <div class="plan-downloads">
+          <a href="downloads/ha-ui-hub-trial.html" download>Download HTML file</a>
+          <a href="downloads/ha-ui-hub-free-trial.zip" download>Download Free Trial ZIP</a>
+        </div>
+      </article>
+
+      <article class="plan-card" data-plan="pro" aria-labelledby="pro-name">
+        <h2 id="pro-name">Pro</h2>
+        <p class="plan-price">£100.89</p>
+        <ul>
+          <li>HTML with Tailwind utilities</li>
+          <li>Tailwind CSS source and compiled stylesheet</li>
+          <li>JavaScript for the Tailwind example</li>
+        </ul>
+        <button class="plan-button" type="button" data-review>Buy Pro</button>
+      </article>
+
+      <article class="plan-card" data-plan="max" aria-labelledby="max-name">
+        <h2 id="max-name">Max</h2>
+        <p class="plan-price">£4,000.88</p>
+        <ul>
+          <li>All design files</li>
+          <li>SwiftUI project and website</li>
+          <li>Design tokens and both starter bundles</li>
+        </ul>
+        <button class="plan-button" type="button" data-review>Buy Max</button>
+      </article>
+    </div>
+
+    <section class="payment-panel" id="payment-options" aria-labelledby="payment-title">
+      <h2 id="payment-title" tabindex="-1">Payment options</h2>
+      <p class="selected-payment-plan" id="selected-payment-plan" hidden></p>
+      <fieldset class="payment-methods">
+        <legend>You can pay with</legend>
+        <label class="payment-choice"><input type="radio" name="payment-method" value="Apple Pay"> <span>Apple Pay</span></label>
+        <label class="payment-choice"><input type="radio" name="payment-method" value="Google Pay"> <span>Google Pay</span></label>
+        <label class="payment-choice"><input type="radio" name="payment-method" value="PayPal"> <span>PayPal</span></label>
+        <label class="payment-choice"><input type="radio" name="payment-method" value="Online banking"> <span>Online banking</span></label>
+        <label class="payment-choice"><input type="radio" name="payment-method" value="Bank card" checked> <span>Bank card</span></label>
+      </fieldset>
+      <p id="payment-note">Use sample details. Payment information stays in this demo.</p>
+
+      <form class="payment-form" aria-labelledby="payment-title" aria-describedby="payment-note" autocomplete="off" novalidate>
+        <p class="payment-wallet" hidden></p>
+        <div class="payment-inputs">
+          <div class="payment-field" data-method="any">
+            <label for="payment-name">Full name</label>
+            <input id="payment-name" type="text" placeholder="Enter your full name" required>
+            <p class="payment-error" id="payment-name-error" hidden></p>
+          </div>
+          <div class="payment-field" data-method="Bank card">
+            <label for="payment-card">Bank card number</label>
+            <input id="payment-card" type="text" inputmode="numeric" placeholder="Enter your bank card number" required>
+            <p class="payment-error" id="payment-card-error" hidden></p>
+          </div>
+          <div class="payment-field" data-method="Bank card">
+            <label for="payment-cvv">CVV</label>
+            <div class="payment-cvv-field">
+              <input id="payment-cvv" type="password" inputmode="numeric" maxlength="4" placeholder="Enter CVV" required>
+              <button type="button" id="payment-cvv-toggle" class="payment-eye" aria-label="Show CVV" aria-controls="payment-cvv" aria-pressed="false">
+                <span class="payment-eye-shape" aria-hidden="true"></span>
+              </button>
+            </div>
+            <p class="payment-error" id="payment-cvv-error" hidden></p>
+          </div>
+          <div class="payment-field" data-method="Online banking" hidden>
+            <label for="payment-account">Account number</label>
+            <input id="payment-account" type="text" inputmode="numeric" placeholder="Enter your account number" required disabled>
+            <p class="payment-error" id="payment-account-error" hidden></p>
+          </div>
+          <div class="payment-field" data-method="Online banking" hidden>
+            <label for="payment-sort">Sort code</label>
+            <input id="payment-sort" type="text" inputmode="numeric" placeholder="Enter your sort code" required disabled>
+            <p class="payment-error" id="payment-sort-error" hidden></p>
+          </div>
+        </div>
+        <button class="plan-button payment-submit" type="submit" disabled>Continue with Bank card</button>
+        <p class="payment-result" role="status" hidden></p>
+      </form>
+    </section>
+
+    <dialog class="plan-review" aria-labelledby="review-title">
+      <h2 id="review-title"></h2>
+      <p class="review-price"></p>
+      <p class="review-description"></p>
+      <div class="plan-downloads" id="review-downloads"></div>
+      <button class="plan-button" id="review-payment" type="button" hidden>Continue to payment options</button>
+      <form method="dialog">
+        <button class="plan-button" type="submit">Done</button>
+      </form>
+    </dialog>
+  </main>
+
+  <footer class="shell site-footer">
+    <p>Ha Freelance Design System Studio</p>
+    <a href="index.html">Back to Studio</a>
+  </footer>
+</body>
+</html>

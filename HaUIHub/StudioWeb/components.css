@@ -1,0 +1,75 @@
+.library-intro { margin-block: 1.25rem; padding: clamp(1.4rem, 5vw, 3.7rem); color: var(--paper); background: var(--night); border-radius: 1.5rem; }
+.library-intro h1 { margin: 0 0 1rem; font-size: clamp(2.5rem, 7vw, 5.3rem); font-weight: 500; }
+.library-intro p { max-width: 44ch; color: var(--mist); }
+.library-layout { display: grid; grid-template-columns: 10rem minmax(0, 1fr); align-items: start; gap: 1rem; }
+.library-index { position: sticky; top: 1rem; display: grid; gap: 0; padding: .7rem; border: 1px solid rgb(246 243 236 / .25); border-radius: 1.05rem; color: var(--paper); }
+.library-index a { padding: .5rem .6rem; }
+.library-index a:focus-visible { outline-color: var(--brass); }
+.library-panels { display: grid; gap: 1rem; min-width: 0; }
+.library-panel { display: grid; gap: .85rem; min-width: 0; padding: clamp(1rem, 3.8vw, 2.3rem); background: var(--paper); border-radius: 1.1rem; scroll-margin-top: 1rem; }
+.library-panel h2 { font-size: clamp(1.55rem, 3vw, 2.3rem); font-weight: 600; line-height: 1.1; letter-spacing: -.04em; }
+.button-tray { display: flex; flex-wrap: wrap; gap: .55rem; }
+.demo-button, .route-button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; padding: .55rem .85rem; border: 1px solid transparent; border-radius: .65rem; font-size: .88rem; font-weight: 650; text-align: center; }
+.demo-button:active:not(:disabled), .route-button:active { transform: translateY(1px); }
+.primary, .route-button[aria-current="page"], #favourite-button[aria-pressed="true"] { color: var(--paper); background: var(--canvas); }
+.secondary { color: var(--ink); background: var(--mist); }
+.outline { color: var(--canvas); background: transparent; border-color: var(--canvas); }
+.ghost, .link-button, .route-button { color: var(--section); background: transparent; }
+.ghost:hover, .route-button:hover:not([aria-current="page"]) { background: var(--mist); }
+.link-button { text-decoration: underline; text-underline-offset: 3px; }
+.destructive { color: white; background: #a12637; }
+.demo-button:disabled { opacity: .5; cursor: default; }
+.icon-only { min-width: 2.75rem; padding-inline: .5rem; font-size: 1.1rem; }
+.demo-result { color: var(--section); font-weight: 600; font-size: .86rem; }
+.demo-result:empty { display: none; }
+
+.field-grid, .status-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+.demo-field { display: grid; gap: .3rem; min-width: 0; font-size: .88rem; font-weight: 650; }
+.demo-field input, .demo-field select { width: 100%; min-height: 2.875rem; padding: .55rem .65rem; border: 1px solid #aaa4b4; border-radius: .55rem; background: white; color: var(--ink); font: inherit; font-weight: 400; }
+.demo-field input:disabled { background: #eae6df; }
+.demo-field input[aria-invalid="true"] { border-color: #a12637; }
+.field-error { margin-top: .3rem; color: #a12637; font-size: .82rem; }
+.toggle-label { display: inline-flex; align-items: center; justify-self: start; gap: .55rem; min-height: 2.75rem; cursor: pointer; }
+.toggle-label input { position: absolute; width: 1px; height: 1px; min-height: 0; opacity: 0; }
+.toggle-track { display: inline-flex; align-items: center; width: 2.4rem; height: 1.4rem; padding: .18rem; border-radius: 1rem; background: #68637a; }
+.toggle-track::before { content: ""; width: 1.04rem; height: 1.04rem; border-radius: 50%; background: white; }
+.toggle-label input:checked + .toggle-track { justify-content: end; background: var(--canvas); }
+.toggle-label input:focus-visible + .toggle-track { outline: 2px solid var(--canvas); outline-offset: 3px; }
+
+.nav-demo { display: grid; gap: .45rem; }
+.demo-caption { font-size: .82rem; font-weight: 650; color: var(--body); }
+.demo-topbar, .demo-bottom { display: flex; align-items: center; gap: .35rem; padding: .35rem; background: var(--mist); border-radius: .65rem; }
+.demo-topbar strong { font-size: .9rem; }
+.navigation-menu { position: relative; margin-left: auto; }
+.navigation-menu summary { cursor: pointer; list-style-position: inside; padding: .45rem; font-size: .82rem; }
+.menu-popover { position: absolute; z-index: 1; right: 0; min-width: 9rem; display: grid; gap: .2rem; padding: .35rem; border: 1px solid var(--rule); border-radius: .65rem; background: white; box-shadow: var(--lift); }
+.demo-workspace { display: flex; gap: .55rem; min-height: 8rem; }
+.demo-sidebar { display: grid; align-content: start; gap: .2rem; width: min(8rem, 46%); padding: .5rem; border-radius: .65rem; background: #eae6f6; }
+.demo-sidebar[hidden] { display: none; }
+.demo-sidebar .route-button { justify-content: start; }
+.route-preview { flex: 1; min-width: 0; padding: .85rem; border: 1px solid var(--rule); border-radius: .65rem; background: white; overflow-wrap: anywhere; }
+.demo-bottom .route-button { flex: 1; padding-inline: .2rem; }
+.sort-field { width: min(100%, 16rem); }
+
+.status-card { --status: var(--canvas); display: flex; align-items: start; gap: .65rem; padding: .85rem; border-radius: .65rem; background: #eae6f6; }
+.status-card.success { --status: #176343; background: #e4efe7; }
+.status-card.error { --status: #a12637; background: #f6e5e7; }
+.status-card.warning { --status: #775000; background: #f6ecd2; }
+.status-icon { display: grid; place-items: center; flex: 0 0 1.6rem; width: 1.6rem; aspect-ratio: 1; border: 1px solid currentColor; border-radius: 50%; color: var(--status); font-weight: 700; line-height: 1; }
+.status-card strong { color: var(--status); }
+.status-card p { font-size: .87rem; }
+
+.chat-log { display: grid; gap: .55rem; max-height: 18rem; overflow-y: auto; margin: 0; padding: .75rem; list-style: none; border: 1px solid var(--rule); border-radius: .65rem; background: white; }
+.message { justify-self: start; max-width: 90%; padding: .5rem .7rem; border-radius: .65rem; background: var(--mist); overflow-wrap: anywhere; }
+.message.outgoing { justify-self: end; color: var(--paper); background: var(--canvas); }
+.chat-form { display: flex; flex-wrap: wrap; gap: .55rem; align-items: end; }
+.chat-form .demo-field { flex: 1 1 12rem; }
+
+@media (max-width: 42rem) {
+  .library-layout { grid-template-columns: 1fr; }
+  .library-index { position: static; display: flex; flex-wrap: wrap; }
+}
+@media (max-width: 32rem) {
+  .field-grid, .status-grid { grid-template-columns: 1fr; }
+  .demo-bottom .route-button { flex-direction: column; gap: .1rem; line-height: 1.2; }
+}

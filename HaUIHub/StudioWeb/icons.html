@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#3B35AF">
+  <meta name="description" content="Search and copy interface icons, social-platform logos, and Unicode emoji with Ha Ui Hub.">
+  <title>Icons &amp; Emoji | Ha Ui Hub</title>
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="icons.css">
+  <script src="icons.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#icons-main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="Ha Ui Hub home">
+        <span class="monogram" aria-hidden="true">HA<span></span></span>
+        Ha Ui Hub
+      </a>
+      <nav aria-label="Studio">
+        <a href="components.html">Components</a>
+        <a href="icons.html" aria-current="page">Icons</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell" id="icons-main">
+    <header class="icon-intro">
+      <div>
+        <h1>Icons &amp; Emoji</h1>
+        <p>Browse 24,000 interface icons and social logos, plus Unicode emoji.</p>
+      </div>
+      <div class="icon-motif" aria-hidden="true">
+        <img src="icon-assets/interface/smile.png" alt="">
+        <img src="icon-assets/interface/heart.png" alt="">
+        <img src="icon-assets/interface/sparkles.png" alt="">
+      </div>
+    </header>
+
+    <section class="icon-browser" aria-label="Searchable icon catalogue" aria-busy="true">
+      <p id="icon-loading" class="icon-loading" role="status"><span aria-hidden="true"></span>Loading icons…</p>
+      <div class="icon-controls" id="icon-controls" hidden>
+        <div class="icon-set" role="group" aria-label="Icon set">
+          <button type="button" data-set="interface" aria-pressed="true">Interface</button>
+          <button type="button" data-set="social" aria-pressed="false">Social</button>
+          <button type="button" data-set="emoji" aria-pressed="false">Emoji</button>
+        </div>
+        <div class="icon-filters">
+          <label>Search icons and emoji<input id="icon-query" type="search" placeholder="Try camera, WhatsApp, or waving hand"></label>
+          <label>Category<select id="icon-category"><option value="">All categories</option></select></label>
+        </div>
+        <div class="icon-summary">
+          <p id="icon-instruction">Select an icon to copy its name.</p>
+          <p id="icon-count"></p>
+        </div>
+        <p id="icon-status" role="status"></p>
+        <ul class="icon-grid" id="icon-results" aria-label="Icon results"></ul>
+        <button class="icon-more" id="icon-more" type="button" hidden>Show more</button>
+      </div>
+      <noscript><p>Enable JavaScript to use the icon catalogue.</p></noscript>
+    </section>
+  </main>
+
+  <footer class="shell site-footer">
+    <p>Ha Freelance Design System Studio</p>
+    <a href="index.html">Back to Studio</a>
+  </footer>
+</body>
+</html>

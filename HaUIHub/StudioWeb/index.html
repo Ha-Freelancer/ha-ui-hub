@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#3B35AF">
+  <meta name="description" content="Explore the typography, colour, and shadow foundations of the Ha Freelance design system.">
+  <title>Ha Ui Hub | Design System Studio</title>
+  <link rel="stylesheet" href="studio.css">
+  <script src="studio.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="Ha Ui Hub home">
+        <span class="monogram" aria-hidden="true">HA<span></span></span>
+        Ha Ui Hub
+      </a>
+      <nav aria-label="Foundations">
+        <a href="typography.html">Typography</a>
+        <a href="components.html">Components</a>
+        <a href="icons.html">Icons</a>
+        <a href="patterns.html">Design Patterns</a>
+        <a href="plans.html">Plans</a>
+        <a href="#colours">Colours</a>
+        <a href="#shadows">Shadows</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Sign up</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <p class="eyebrow">Ha Freelance Design System Studio</p>
+        <h1 id="hero-title">Type, colour,<br>and shadow.</h1>
+        <p>A shared reference for the design decisions that keep a product consistent as it grows.</p>
+        <a class="primary-link" href="#typography">Explore the foundations <span class="down-arrow" aria-hidden="true"></span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-grid">
+          <div class="art-type">Aa</div>
+          <div class="art-palette"><span></span><span></span><span></span></div>
+          <div class="art-depth"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="typography" class="foundation" aria-labelledby="typography-title">
+      <div class="section-intro">
+        <h2 id="typography-title">Typography</h2>
+        <p>A consistent scale for headlines, body text, and labels. Try your own words in the display style.</p>
+        <label class="field-label" for="specimen-input">Sample text</label>
+        <input id="specimen-input" type="text" maxlength="54" placeholder="Welcome to Ha Freelance">
+        <p><a href="typography.html">Compare Google and Apple fonts</a></p>
+      </div>
+      <div class="specimen">
+        <p class="eyebrow">Display · 4 rem · Light</p>
+        <p class="specimen-text" id="specimen-text">Welcome to Ha Freelance</p>
+        <p class="sample-caption">System typeface on your device</p>
+      </div>
+    </section>
+
+    <section id="colours" class="foundation" aria-labelledby="colours-title">
+      <div class="section-intro">
+        <h2 id="colours-title">Brand colours</h2>
+        <p>Indigo sets the backdrop, Paper carries the text, and Brass accents details. Tap a swatch to copy its hex value.</p>
+        <p id="copy-status" role="status" class="copy-status"></p>
+      </div>
+      <div class="swatches" aria-label="Copy a colour">
+        <button class="swatch swatch-indigo" type="button" data-hex="#3B35AF"><strong>Indigo</strong><span>#3B35AF</span><span class="copy-icon" aria-hidden="true"></span></button>
+        <button class="swatch swatch-deep" type="button" data-hex="#32288C"><strong>Deep Indigo</strong><span>#32288C</span><span class="copy-icon" aria-hidden="true"></span></button>
+        <button class="swatch swatch-paper" type="button" data-hex="#F6F3EC"><strong>Paper</strong><span>#F6F3EC</span><span class="copy-icon" aria-hidden="true"></span></button>
+        <button class="swatch swatch-brass" type="button" data-hex="#D4A24C"><strong>Brass</strong><span>#D4A24C</span><span class="copy-icon" aria-hidden="true"></span></button>
+      </div>
+    </section>
+
+    <section id="shadows" class="foundation" aria-labelledby="shadows-title">
+      <div class="section-intro">
+        <h2 id="shadows-title">Soft shadows</h2>
+        <p>Two black layers sit below each surface. The lifted state doubles the blur, offset, and opacity.</p>
+        <button id="lift-toggle" class="outline-button" type="button" aria-pressed="false">Lift sample</button>
+      </div>
+      <div class="shadow-stage">
+        <div id="shadow-sample" class="shadow-sample" aria-hidden="true"></div>
+        <p id="shadow-state" class="sample-caption">Resting · 6% opacity per layer</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell site-footer">
+    <p>Ha Freelance Design System Studio</p>
+    <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+  </footer>
+</body>
+</html>

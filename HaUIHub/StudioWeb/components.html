@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#3B35AF">
+  <meta name="description" content="Try the Ha Ui Hub buttons, inputs, navigation, status cards, and chat components.">
+  <title>Components Library | Ha Ui Hub</title>
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="components.css">
+  <script src="components.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#components-main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="Ha Ui Hub home">
+        <span class="monogram" aria-hidden="true">HA<span></span></span>
+        Ha Ui Hub
+      </a>
+      <nav aria-label="Studio">
+        <a href="typography.html">Typography</a>
+        <a href="components.html" aria-current="page">Components</a>
+        <a href="icons.html">Icons</a>
+        <a href="patterns.html">Design Patterns</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="components-main" class="shell">
+    <header class="library-intro">
+      <h1>Components Library</h1>
+      <p>Try the studio’s buttons, fields, navigation, feedback, and messaging components.</p>
+    </header>
+
+    <div class="library-layout">
+      <nav class="library-index" aria-label="Component sections">
+        <a href="#buttons">Buttons</a>
+        <a href="#inputs">Inputs &amp; account</a>
+        <a href="#navigation">Navigation</a>
+        <a href="#feedback">Status &amp; icons</a>
+        <a href="#chat">Chat</a>
+      </nav>
+
+      <div class="library-panels">
+        <section class="library-panel" id="buttons" aria-labelledby="buttons-title">
+          <h2 id="buttons-title">Buttons</h2>
+          <div class="button-tray">
+            <button type="button" class="demo-button primary" data-action="Primary">Primary</button>
+            <button type="button" class="demo-button secondary" data-action="Secondary">Secondary</button>
+            <button type="button" class="demo-button outline" data-action="Outline">Outline</button>
+            <button type="button" class="demo-button ghost" data-action="Ghost">Ghost</button>
+            <button type="button" class="demo-button destructive" data-action="Destructive">Destructive</button>
+            <button type="button" class="demo-button link-button" data-action="Link">Link</button>
+            <button type="button" class="demo-button secondary" disabled>Disabled</button>
+            <button type="button" class="demo-button secondary" id="loading-button">Try loading</button>
+            <button type="button" class="demo-button outline icon-only" aria-label="Add" data-action="Add"><span aria-hidden="true">+</span></button>
+            <button type="button" class="demo-button secondary" data-action="Download"><span aria-hidden="true">↓</span> Download</button>
+            <button type="button" class="demo-button outline" id="favourite-button" aria-pressed="false"><span aria-hidden="true">♥</span> Favourite</button>
+          </div>
+          <p class="demo-result" id="button-result" role="status"></p>
+        </section>
+
+        <section class="library-panel" id="inputs" aria-labelledby="inputs-title">
+          <h2 id="inputs-title">Text inputs and account buttons</h2>
+          <div class="field-grid">
+            <label class="demo-field">Full name<input type="text" placeholder="Jane Doe" autocomplete="off"></label>
+            <div>
+              <label class="demo-field">Email<input id="demo-email" type="email" value="example" autocomplete="off" aria-invalid="true" aria-describedby="email-error"></label>
+              <p id="email-error" class="field-error">Enter a complete email address.</p>
+            </div>
+            <label class="demo-field">Password<input type="password" placeholder="Demo password" autocomplete="off"></label>
+            <label class="demo-field">Disabled field<input type="text" placeholder="Unavailable" disabled></label>
+          </div>
+
+          <label class="toggle-label">
+            <input type="checkbox" role="switch">
+            <span class="toggle-track" aria-hidden="true"></span>
+            Notifications
+          </label>
+          <div class="button-tray account-buttons">
+            <button type="button" class="demo-button primary" data-account="Sign up"><span aria-hidden="true">+</span> Sign up</button>
+            <button type="button" class="demo-button secondary" data-account="Sign in"><span aria-hidden="true">→</span> Sign in</button>
+            <button type="button" class="demo-button outline" data-account="Log in"><span aria-hidden="true">→</span> Log in</button>
+          </div>
+          <p class="demo-result" id="account-result" role="status"></p>
+        </section>
+
+        <section class="library-panel" id="navigation" aria-labelledby="navigation-title">
+          <h2 id="navigation-title">Navigation</h2>
+          <div class="nav-demo">
+            <p class="demo-caption" id="top-nav-label">Top navigation bar</p>
+            <nav class="demo-topbar" aria-labelledby="top-nav-label">
+              <button class="demo-button ghost icon-only" type="button" id="sidebar-toggle" aria-label="Toggle sidebar" aria-controls="demo-sidebar" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+              <strong>Demo workspace</strong>
+              <details class="navigation-menu">
+                <summary>Navigation menu</summary>
+                <div class="menu-popover">
+                  <button type="button" class="route-button" data-route="Overview" aria-current="page">Overview</button>
+                  <button type="button" class="route-button" data-route="Activity">Activity</button>
+                  <button type="button" class="route-button" data-route="Profile">Profile</button>
+                </div>
+              </details>
+            </nav>
+            <div class="demo-workspace">
+              <nav class="demo-sidebar" id="demo-sidebar" aria-label="Sidebar">
+                <p class="demo-caption">Sidebar</p>
+                <button type="button" class="route-button" data-route="Overview" aria-current="page">Overview</button>
+                <button type="button" class="route-button" data-route="Activity">Activity</button>
+                <button type="button" class="route-button" data-route="Profile">Profile</button>
+              </nav>
+              <div class="route-preview" role="status" id="route-preview">Showing Overview</div>
+            </div>
+            <p class="demo-caption" id="bottom-nav-label">Bottom navigation bar</p>
+            <nav class="demo-bottom" aria-labelledby="bottom-nav-label">
+              <button type="button" class="route-button" data-route="Overview" aria-current="page"><span aria-hidden="true">⌂</span> Overview</button>
+              <button type="button" class="route-button" data-route="Activity"><span aria-hidden="true">◷</span> Activity</button>
+              <button type="button" class="route-button" data-route="Profile"><span aria-hidden="true">◎</span> Profile</button>
+            </nav>
+          </div>
+          <label class="demo-field sort-field">Drop-down menu
+            <select name="sort">
+              <option>Recent</option>
+              <option>Name</option>
+              <option>Popular</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="library-panel" id="feedback" aria-labelledby="feedback-title">
+          <h2 id="feedback-title">Status cards and icons</h2>
+          <div class="status-grid">
+            <div class="status-card success"><span class="status-icon" aria-hidden="true">✓</span><div><strong>Success</strong><p>Your changes were saved.</p></div></div>
+            <div class="status-card error"><span class="status-icon" aria-hidden="true">×</span><div><strong>Error</strong><p>Something went wrong. Try again.</p></div></div>
+            <div class="status-card warning"><span class="status-icon" aria-hidden="true">⚠</span><div><strong>Warning</strong><p>Review these details before continuing.</p></div></div>
+            <div class="status-card error"><span class="status-icon" aria-hidden="true">−</span><div><strong>Unsuccessful</strong><p>The payment did not go through.</p></div></div>
+            <div class="status-card error"><span class="status-icon" aria-hidden="true">!</span><div><strong>Invalid</strong><p>This value does not match the required format.</p></div></div>
+            <div class="status-card info"><span class="status-icon" aria-hidden="true">i</span><div><strong>Information</strong><p>Changes are saved on this device.</p></div></div>
+            <div class="status-card info"><span class="status-icon" aria-hidden="true">💳</span><div><strong>Bank card</strong><p>Card payment</p></div></div>
+            <div class="status-card info"><span class="status-icon" aria-hidden="true">🏧</span><div><strong>ATM</strong><p>Cash withdrawal</p></div></div>
+          </div>
+        </section>
+
+        <section class="library-panel" id="chat" aria-labelledby="chat-title">
+          <h2 id="chat-title">Chat box</h2>
+          <p class="demo-caption">Messages appear in this demo.</p>
+          <ol class="chat-log" id="chat-log" role="log" aria-label="Messages">
+            <li class="message">Hello! Try sending a message.</li>
+          </ol>
+          <form class="chat-form" id="chat-form">
+            <label class="demo-field">Message<input id="message-input" name="message" type="text" placeholder="Write a message" autocomplete="off"></label>
+            <button type="submit" class="demo-button primary" id="send-button" disabled><span aria-hidden="true">➜</span> Send message</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="shell site-footer"><p>Ha Freelance Design System Studio</p><a href="index.html">Back to Studio</a></footer>
+</body>
+</html>

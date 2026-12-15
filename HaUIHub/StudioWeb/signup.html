@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#3B35AF">
+  <title>Sign up | Ha Ui Hub</title>
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="account.css">
+  <script src="account.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to form</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="Ha Ui Hub home">
+        <span class="monogram" aria-hidden="true">HA<span></span></span> Ha Ui Hub
+      </a>
+      <nav aria-label="Account">
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html" aria-current="page">Sign up</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell account-layout" id="main">
+    <div class="account-art" aria-hidden="true">
+      <span class="account-ring"></span>
+      <span class="account-ring"></span>
+      <span class="account-ring"></span>
+      <span class="account-mark"></span>
+    </div>
+    <section class="account-panel" aria-labelledby="form-title">
+      <h1 id="form-title">Sign up</h1>
+      <p class="account-intro" id="form-intro">Use sample details for this form preview.</p>
+      <form class="account-form" aria-describedby="form-intro" novalidate>
+        <div class="account-field">
+          <label for="account-name">Full name</label>
+          <input id="account-name" type="text" autocomplete="name" placeholder="Enter your full name" required>
+          <p class="field-message" id="name-message" hidden></p>
+        </div>
+        <div class="account-field">
+          <label for="account-email">Email address</label>
+          <input id="account-email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="Enter your email address" required>
+          <p class="field-message" id="email-message" hidden></p>
+        </div>
+        <div class="account-field">
+          <label for="account-password">Password</label>
+          <input id="account-password" type="password" autocomplete="new-password" placeholder="Enter your password" required>
+          <p class="field-message" id="password-message" hidden></p>
+        </div>
+        <button class="account-submit" type="submit" disabled>Sign up</button>
+        <p class="account-result" role="status" hidden></p>
+      </form>
+      <noscript><p class="account-intro">Enable JavaScript to try form validation.</p></noscript>
+      <p class="account-switch">Already have an account? <a href="signin.html">Sign in</a></p>
+    </section>
+  </main>
+</body>
+</html>

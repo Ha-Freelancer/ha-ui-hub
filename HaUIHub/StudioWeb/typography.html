@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#3B35AF">
+  <meta name="description" content="Compare IBM Plex Sans and Apple system typography at the Ha Ui Hub display sizes.">
+  <title>Typography | Ha Ui Hub</title>
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="typography.css">
+  <script src="typography.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="Ha Ui Hub home">
+        <span class="monogram" aria-hidden="true">HA<span></span></span>
+        Ha Ui Hub
+      </a>
+      <nav aria-label="Foundations">
+        <a href="typography.html" aria-current="page">Typography</a>
+        <a href="components.html">Components</a>
+        <a href="index.html#colours">Colours</a>
+        <a href="index.html#shadows">Shadows</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="shell typography-board" data-face="google" data-size="fit">
+    <header class="type-intro">
+      <h1>Typography</h1>
+      <p>Compare IBM Plex Sans and Apple’s system font across the title, main header, and body text.</p>
+    </header>
+
+    <div class="type-controls">
+      <fieldset class="type-options">
+        <legend>Font style</legend>
+        <label><input type="radio" name="font-face" value="google" checked> Google font <span>IBM Plex Sans</span></label>
+        <label><input type="radio" name="font-face" value="apple"> Apple font <span>SF Pro on Apple devices</span></label>
+      </fieldset>
+      <label class="type-size">
+        <input type="checkbox" id="actual-size" aria-describedby="size-note">
+        Show actual size
+      </label>
+    </div>
+    <p class="type-note" id="size-note">Fit mode scales the specimens to the screen. At actual size, scroll sideways to read the full sample.</p>
+
+    <section class="type-panel" aria-labelledby="title-style">
+      <h2 id="title-style">Title <span>51 rem · Bold · 1.1× line height</span></h2>
+      <div class="type-viewport" role="region" aria-labelledby="title-style">
+        <p class="type-sample type-title">Make it clear.</p>
+      </div>
+    </section>
+    <section class="type-panel" aria-labelledby="header-style">
+      <h2 id="header-style">Main header <span>30 rem · Bold · 1.15× line height</span></h2>
+      <div class="type-viewport" role="region" aria-labelledby="header-style">
+        <p class="type-sample type-header">Type sets the tone.</p>
+      </div>
+    </section>
+    <section class="type-panel" aria-labelledby="body-style">
+      <h2 id="body-style">Body text <span>21 rem · Regular · 1.55× line height</span></h2>
+      <div class="type-viewport" role="region" aria-labelledby="body-style">
+        <p class="type-sample type-body">Good typography makes every word easier to read.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="shell site-footer">
+    <p>Ha Freelance Design System Studio</p>
+    <a href="index.html">Back to Studio</a>
+  </footer>
+</body>
+</html>

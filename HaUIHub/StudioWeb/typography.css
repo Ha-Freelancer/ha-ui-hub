@@ -1,0 +1,105 @@
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/IBMPlexSans-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/IBMPlexSans-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+.typography-board {
+  --font-style: "IBM Plex Sans", system-ui, sans-serif;
+  --title-size: 51rem;
+  --header-size: 30rem;
+  --body-size: 21rem;
+  --title-leading: 1.1;
+  --header-leading: 1.15;
+  --body-leading: 1.55;
+  --fit-title: clamp(2.5rem, 10vw, 6.5rem);
+  margin-block: 1.5rem 1rem;
+  padding: clamp(1.2rem, 4vw, 3.5rem);
+  border-radius: 1.65rem;
+  background: var(--paper);
+}
+
+.typography-board[data-face="apple"] {
+  --font-style: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+.type-intro h1 { margin: 0 0 .75rem; font-weight: 700; }
+.type-intro p, .type-note { color: var(--body); }
+
+.type-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem 2rem;
+  margin-block: 1.6rem .65rem;
+}
+
+.type-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.type-options legend { margin-bottom: .55rem; font-weight: 650; }
+
+.type-options label, .type-size {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .5rem;
+  min-height: 2.75rem;
+  padding: .55rem .75rem;
+  border: 1px solid var(--rule);
+  border-radius: .7rem;
+  cursor: pointer;
+}
+
+.type-options label:has(:checked), .type-size:has(:checked) {
+  border-color: var(--canvas);
+  background: var(--mist);
+}
+
+.type-options span { color: var(--body); font-size: .84rem; }
+.type-controls input { width: 1rem; min-height: auto; margin: 0; padding: 0; accent-color: var(--canvas); }
+.type-note { font-size: .86rem; }
+
+.type-panel {
+  min-width: 0;
+  margin-top: 1.25rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: 1.1rem;
+  background: var(--mist);
+}
+
+.type-panel h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .3rem .7rem;
+  margin-bottom: .85rem;
+  font-size: 1rem;
+}
+
+.type-panel h2 span { color: var(--body); font-size: .85rem; font-weight: 500; }
+.type-sample { font-family: var(--font-style); overflow-wrap: anywhere; }
+.type-title { font-size: var(--fit-title); line-height: var(--title-leading); font-weight: 700; letter-spacing: -.035em; }
+.type-header { font-size: calc(var(--fit-title) * 30 / 51); line-height: var(--header-leading); font-weight: 700; letter-spacing: -.025em; }
+.type-body { font-size: calc(var(--fit-title) * 21 / 51); line-height: var(--body-leading); font-weight: 400; }
+
+.typography-board[data-size="actual"] .type-viewport { overflow-x: auto; }
+.typography-board[data-size="actual"] .type-sample { width: max-content; white-space: nowrap; }
+.typography-board[data-size="actual"] .type-title { font-size: var(--title-size); }
+.typography-board[data-size="actual"] .type-header { font-size: var(--header-size); }
+.typography-board[data-size="actual"] .type-body { font-size: var(--body-size); }

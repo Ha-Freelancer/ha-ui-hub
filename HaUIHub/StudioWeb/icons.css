@@ -1,0 +1,92 @@
+.icon-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-block: 1.3rem;
+  padding: clamp(1.4rem, 5vw, 3.8rem);
+  color: var(--paper);
+  background: var(--night);
+  border-radius: 1.5rem;
+}
+
+.icon-intro h1 { margin: 0 0 .85rem; font-size: clamp(2.6rem, 7vw, 5.4rem); }
+.icon-intro p { max-width: 42ch; color: var(--mist); }
+.icon-motif { display: flex; flex-wrap: wrap; gap: .45rem; }
+.icon-motif img { width: clamp(2.4rem, 7vw, 4.8rem); aspect-ratio: 1; padding: clamp(.55rem, 1.5vw, 1.1rem); border-radius: .8rem; background: var(--mist); }
+.icon-motif img:nth-child(2) { background: var(--paper); }
+.icon-motif img:nth-child(3) { background: var(--brass); }
+
+.icon-browser {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3.8vw, 2.2rem);
+  background: var(--paper);
+  border-radius: 1.2rem;
+}
+
+.icon-controls { display: grid; gap: 1rem; }
+.icon-browser [hidden] { display: none; }
+.icon-loading { display: flex; align-items: center; gap: .7rem; min-height: 3rem; color: var(--section); font-weight: 650; }
+.icon-loading span { width: 1.25rem; height: 1.25rem; border: 2px solid var(--mist); border-top-color: var(--canvas); border-radius: 50%; animation: icon-spin .8s linear infinite; }
+@keyframes icon-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .icon-loading span { animation: none; } }
+
+.icon-set { display: flex; flex-wrap: wrap; gap: .4rem; }
+.icon-set button, .icon-more {
+  min-height: 2.75rem;
+  padding: .55rem .95rem;
+  border: 1px solid transparent;
+  border-radius: .7rem;
+  color: var(--section);
+  background: var(--mist);
+  font-weight: 650;
+}
+.icon-set button[aria-pressed="true"], .icon-more { color: var(--paper); background: var(--canvas); }
+.icon-more { justify-self: start; }
+.icon-filters { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: .65rem; }
+.icon-filters label { display: grid; gap: .28rem; min-width: 0; font-size: .86rem; font-weight: 650; }
+.icon-filters input, .icon-filters select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .45rem .7rem;
+  border: 1px solid #a9a3b8;
+  border-radius: .6rem;
+  color: var(--ink);
+  background: white;
+  font: inherit;
+  font-weight: 400;
+}
+.icon-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem .9rem; font-size: .84rem; color: var(--body); }
+#icon-status { color: var(--section); font-size: .86rem; font-weight: 650; }
+#icon-status:empty { display: none; }
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.9rem, 1fr));
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.icon-grid li { min-width: 0; }
+.icon-card {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .48rem;
+  width: 100%;
+  height: 100%;
+  min-height: 5.75rem;
+  padding: .65rem .45rem;
+  border: 1px solid transparent;
+  border-radius: .7rem;
+  background: var(--mist);
+  color: var(--ink);
+}
+.icon-card:hover { border-color: var(--canvas); }
+.icon-card img { display: block; width: 1.9rem; height: 1.9rem; }
+.icon-sprite { display: block; width: 32px; height: 32px; background-size: 512px 512px; background-repeat: no-repeat; }
+.icon-glyph { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 1.75rem; line-height: 1.12; }
+.icon-name { max-width: 100%; font-size: .76rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+@media (max-width: 34rem) { .icon-filters { grid-template-columns: 1fr; } }

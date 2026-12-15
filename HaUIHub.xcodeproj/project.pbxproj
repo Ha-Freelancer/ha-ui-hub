@@ -1,0 +1,236 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 56;
+    objects = {
+
+/* Begin PBXBuildFile section */
+        A10000000000000000000001 /* HaUIHubApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001; };
+        A10000000000000000000002 /* StudioContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002; };
+        A10000000000000000000003 /* StudioTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003; };
+        A10000000000000000000004 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004; };
+        A10000000000000000000005 /* FoundationsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005; };
+        A10000000000000000000006 /* BlogViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006; };
+        A10000000000000000000007 /* StudioContent.json in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007; };
+        A10000000000000000000008 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008; };
+        A10000000000000000000009 /* StudioWebPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B; };
+        A1000000000000000000000A /* StudioWeb in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000C; };
+        A1000000000000000000000B /* DesignToolchain.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D; };
+        A1000000000000000000000C /* DesignToolchainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000E; };
+        A1000000000000000000000D /* ComponentsLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000F; };
+        A1000000000000000000000E /* IconCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010; };
+        A1000000000000000000000F /* IconLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011; };
+        A10000000000000000000010 /* PatternCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012; };
+        A10000000000000000000011 /* PatternLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013; };
+        A10000000000000000000012 /* AccountFormValidation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014; };
+        A10000000000000000000013 /* AccountFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015; };
+        A10000000000000000000014 /* PricingPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016; };
+        A10000000000000000000015 /* PricingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017; };
+        A10000000000000000000016 /* PaymentForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018; };
+        A10000000000000000000017 /* PaymentOptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+        A20000000000000000000001 /* HaUIHubApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HaUIHubApp.swift; sourceTree = "<group>"; };
+        A20000000000000000000002 /* StudioContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioContent.swift; sourceTree = "<group>"; };
+        A20000000000000000000003 /* StudioTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioTheme.swift; sourceTree = "<group>"; };
+        A20000000000000000000004 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+        A20000000000000000000005 /* FoundationsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationsViews.swift; sourceTree = "<group>"; };
+        A20000000000000000000006 /* BlogViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlogViews.swift; sourceTree = "<group>"; };
+        A20000000000000000000007 /* StudioContent.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = StudioContent.json; sourceTree = "<group>"; };
+        A20000000000000000000008 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+        A20000000000000000000009 /* HaUIHub.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HaUIHub.app; sourceTree = BUILT_PRODUCTS_DIR; };
+        A2000000000000000000000A /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
+        A2000000000000000000000B /* StudioWebPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioWebPage.swift; sourceTree = "<group>"; };
+        A2000000000000000000000C /* StudioWeb */ = {isa = PBXFileReference; lastKnownFileType = folder; path = StudioWeb; sourceTree = "<group>"; };
+        A2000000000000000000000D /* DesignToolchain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignToolchain.swift; sourceTree = "<group>"; };
+        A2000000000000000000000E /* DesignToolchainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignToolchainView.swift; sourceTree = "<group>"; };
+        A2000000000000000000000F /* ComponentsLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComponentsLibraryView.swift; sourceTree = "<group>"; };
+        A20000000000000000000010 /* IconCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconCatalog.swift; sourceTree = "<group>"; };
+        A20000000000000000000011 /* IconLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconLibraryView.swift; sourceTree = "<group>"; };
+        A20000000000000000000012 /* PatternCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatternCatalog.swift; sourceTree = "<group>"; };
+        A20000000000000000000013 /* PatternLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatternLibraryView.swift; sourceTree = "<group>"; };
+        A20000000000000000000014 /* AccountFormValidation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountFormValidation.swift; sourceTree = "<group>"; };
+        A20000000000000000000015 /* AccountFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountFormView.swift; sourceTree = "<group>"; };
+        A20000000000000000000016 /* PricingPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PricingPlan.swift; sourceTree = "<group>"; };
+        A20000000000000000000017 /* PricingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PricingView.swift; sourceTree = "<group>"; };
+        A20000000000000000000018 /* PaymentForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentForm.swift; sourceTree = "<group>"; };
+        A20000000000000000000019 /* PaymentOptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentOptionsView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+        A30000000000000000000001 /* Frameworks */ = {
+            isa = PBXFrameworksBuildPhase;
+            buildActionMask = 2147483647;
+            files = ();
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+        A40000000000000000000001 = {
+            isa = PBXGroup;
+            children = (A40000000000000000000002, A2000000000000000000000A, A40000000000000000000003);
+            sourceTree = "<group>";
+        };
+        A40000000000000000000002 /* HaUIHub */ = {
+            isa = PBXGroup;
+            children = (
+                A20000000000000000000001,
+                A20000000000000000000002,
+                A20000000000000000000003,
+                A20000000000000000000004,
+                A20000000000000000000005,
+                A20000000000000000000006,
+                A20000000000000000000007,
+                A20000000000000000000008,
+                A2000000000000000000000B,
+                A2000000000000000000000C,
+                A2000000000000000000000E,
+                A2000000000000000000000D,
+                A2000000000000000000000F,
+                A20000000000000000000010,
+                A20000000000000000000011,
+                A20000000000000000000012,
+                A20000000000000000000013,
+                A20000000000000000000014,
+                A20000000000000000000015,
+                A20000000000000000000016,
+                A20000000000000000000017,
+                A20000000000000000000018,
+                A20000000000000000000019,
+            );
+            path = HaUIHub;
+            sourceTree = "<group>";
+        };
+        A40000000000000000000003 /* Products */ = {
+            isa = PBXGroup;
+            children = (A20000000000000000000009);
+            name = Products;
+            sourceTree = "<group>";
+        };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+        A50000000000000000000001 /* HaUIHub */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = A90000000000000000000002;
+            buildPhases = (A70000000000000000000002, A30000000000000000000001, A70000000000000000000001);
+            buildRules = ();
+            dependencies = ();
+            name = HaUIHub;
+            productName = HaUIHub;
+            productReference = A20000000000000000000009;
+            productType = "com.apple.product-type.application";
+        };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+        A60000000000000000000001 /* Project object */ = {
+            isa = PBXProject;
+            attributes = { LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600; };
+            buildConfigurationList = A90000000000000000000001;
+            compatibilityVersion = "Xcode 14.0";
+            developmentRegion = en;
+            hasScannedForEncodings = 0;
+            knownRegions = (en, Base);
+            mainGroup = A40000000000000000000001;
+            productRefGroup = A40000000000000000000003;
+            projectDirPath = "";
+            projectRoot = "";
+            targets = (A50000000000000000000001);
+        };
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+        A70000000000000000000001 /* Resources */ = {
+            isa = PBXResourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (A10000000000000000000007, A10000000000000000000008, A1000000000000000000000A);
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+        A70000000000000000000002 /* Sources */ = {
+            isa = PBXSourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (
+                A10000000000000000000001,
+                A10000000000000000000002,
+                A10000000000000000000003,
+                A10000000000000000000004,
+                A10000000000000000000005,
+                A10000000000000000000006,
+                A10000000000000000000009,
+                A1000000000000000000000C,
+                A1000000000000000000000B,
+                A1000000000000000000000D,
+                A1000000000000000000000E,
+                A1000000000000000000000F,
+                A10000000000000000000010,
+                A10000000000000000000011,
+                A10000000000000000000012,
+                A10000000000000000000013,
+                A10000000000000000000014,
+                A10000000000000000000015,
+                A10000000000000000000016,
+                A10000000000000000000017,
+            );
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+        A80000000000000000000001 /* Debug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                DEBUG_INFORMATION_FORMAT = dwarf;
+                ENABLE_TESTABILITY = YES;
+                SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+                SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+            };
+            name = Debug;
+        };
+        A80000000000000000000002 /* Release */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+                SWIFT_COMPILATION_MODE = wholemodule;
+                VALIDATE_PRODUCT = YES;
+            };
+            name = Release;
+        };
+        A80000000000000000000003 /* Debug */ = {
+            isa = XCBuildConfiguration;
+            baseConfigurationReference = A2000000000000000000000A;
+            buildSettings = {};
+            name = Debug;
+        };
+        A80000000000000000000004 /* Release */ = {
+            isa = XCBuildConfiguration;
+            baseConfigurationReference = A2000000000000000000000A;
+            buildSettings = {};
+            name = Release;
+        };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+        A90000000000000000000001 /* Project configuration list */ = {
+            isa = XCConfigurationList;
+            buildConfigurations = (A80000000000000000000001, A80000000000000000000002);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        A90000000000000000000002 /* Target configuration list */ = {
+            isa = XCConfigurationList;
+            buildConfigurations = (A80000000000000000000003, A80000000000000000000004);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+/* End XCConfigurationList section */
+
+    };
+    rootObject = A60000000000000000000001 /* Project object */;
+}

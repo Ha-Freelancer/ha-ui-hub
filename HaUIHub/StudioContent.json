@@ -1,0 +1,567 @@
+{
+  "posts": [
+    {
+      "slug": "design-system-for-blog-posts",
+      "title": "How to Use a Design System for Blog Posts",
+      "excerpt": "See how product teams govern their design systems, then apply five practical steps to blog and editorial publishing.",
+      "category": "Practice",
+      "tags": ["editorial", "governance", "typography", "CMS"],
+      "read": "2 min",
+      "featured": true,
+      "cover": "editorial",
+      "blocks": [
+        {
+          "kind": "h2",
+          "text": "Design system examples"
+        },
+        {
+          "kind": "p",
+          "text": "Dedicated content standards and clear governance help teams stay consistent across collaboration products. These examples show how teams apply that principle in different settings."
+        },
+        {
+          "kind": "benefits",
+          "items": [
+            {
+              "title": "GitHub — Primer",
+              "text": "Maintains visual and structural consistency across a large, long-lived codebase and product ecosystem."
+            },
+            {
+              "title": "Adobe — Spectrum",
+              "text": "Separates accessible component behaviour from visual styling and embeds writing checklists directly alongside UI patterns."
+            },
+            {
+              "title": "Booking.com",
+              "text": "Uses centralized design tokens and flexible creative frameworks to keep global teams aligned without stifling local execution."
+            }
+          ]
+        },
+        {
+          "kind": "link",
+          "text": "Read the Primer design system documentation",
+          "url": "https://primer.style/"
+        },
+        {
+          "kind": "link",
+          "text": "Read the Spectrum design system documentation",
+          "url": "https://spectrum.adobe.com/"
+        },
+        {
+          "kind": "h2",
+          "text": "Five steps for blog posts"
+        },
+        {
+          "kind": "p",
+          "text": "A design system helps a blog or editorial publication produce cohesive, readable articles and publish them faster."
+        },
+        {
+          "kind": "steps",
+          "items": [
+            {
+              "title": "Define typographic and colour tokens",
+              "text": "Set a predictable hierarchy for H1 titles and H2 and H3 subheadings. Standardize body copy line height, link colours, and contrast in dark and light modes so every post is easy to scan."
+            },
+            {
+              "title": "Standardize modular content blocks",
+              "text": "Build reusable templates for author bylines, pull quotes, callout boxes, code snippets, image captions, comparison tables, and newsletter sign-up banners."
+            },
+            {
+              "title": "Establish featured image and media rules",
+              "text": "Set aspect ratios, such as 16:9 for hero banners, along with border radii and illustration styles. Use these rules for blog feeds and social shares."
+            },
+            {
+              "title": "Embed editorial and voice guidelines",
+              "text": "Document headline capitalization, alt text, reading grade level, and call-to-action phrasing in the design system so guest writers and editors can follow the same standards."
+            },
+            {
+              "title": "Connect design templates to your CMS",
+              "text": "Map your Figma blog components to reusable blocks in WordPress, Webflow, Ghost, or a headless CMS. With those blocks in place, writers can publish without adding custom CSS for each post."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "why-design-system",
+      "title": "Why Do People Need a Design System?",
+      "excerpt": "A design system helps a digital product remain consistent as it grows. It is a shared source of truth for components, tokens, and guidelines.",
+      "category": "Foundations",
+      "tags": [
+        "systems",
+        "consistency",
+        "tokens",
+        "accessibility"
+      ],
+      "date": "4 March 2026",
+      "read": "6 min",
+      "cover": "system",
+      "featured": true,
+      "blocks": [
+        {
+          "kind": "p",
+          "text": "A design system helps a digital product remain consistent as it grows. Without one, designers and developers often recreate the same buttons, colours, typography, and spacing differently, causing the product to become inconsistent."
+        },
+        {
+          "kind": "p",
+          "text": "A design system solves this problem by providing a shared source of truth containing reusable components, design tokens, and clear guidelines."
+        },
+        {
+          "kind": "h2",
+          "text": "Key Benefits of a Design System"
+        },
+        {
+          "kind": "benefits",
+          "items": [
+            {
+              "title": "Speed",
+              "text": "Build new screens using reusable components instead of starting from scratch."
+            },
+            {
+              "title": "Consistency",
+              "text": "Maintain the same visual appearance and behaviour across the entire product."
+            },
+            {
+              "title": "Easier Handoff",
+              "text": "Give designers and developers a shared language and workflow."
+            },
+            {
+              "title": "Scalability and Maintenance",
+              "text": "Update a shared component or design token once and apply the changes consistently."
+            },
+            {
+              "title": "Accessibility",
+              "text": "Create reusable patterns that support accessible design practices."
+            },
+            {
+              "title": "Onboarding",
+              "text": "Help new team members understand the design standards and how the product works."
+            }
+          ]
+        },
+        {
+          "kind": "h2",
+          "text": "Conclusion"
+        },
+        {
+          "kind": "note",
+          "text": "A design system requires time and ongoing maintenance, but it becomes increasingly valuable as products, teams, and platforms grow."
+        }
+      ]
+    },
+    {
+      "slug": "tokens-before-components",
+      "title": "Tokens Before Components",
+      "excerpt": "Components are the last step. Named decisions for colour, type, space, and shadow are what keep those components from drifting apart.",
+      "category": "Foundations",
+      "tags": [
+        "tokens",
+        "colour",
+        "typography"
+      ],
+      "date": "18 March 2026",
+      "read": "5 min",
+      "cover": "tokens",
+      "blocks": [
+        {
+          "kind": "p",
+          "text": "A button is easy to draw once. The trouble starts at the tenth screen, when the indigo is slightly different, the radius has drifted, and the label is a size nobody wrote down."
+        },
+        {
+          "kind": "p",
+          "text": "Tokens are the named decisions underneath the components: a colour, a type step, a shadow, a radius, a space. Components consume those names. They do not invent new values."
+        },
+        {
+          "kind": "p",
+          "text": "On this site the names are small on purpose. Canvas and section carry the studio. Paper is where reading happens. Ink is the text on paper. Brass is the only accent, and it is not used for small text. If a new screen needs a new hue, that is a decision for the palette — not a one-off hex in a component."
+        },
+        {
+          "kind": "code",
+          "text": "Text(\"Article title\")\n    .foregroundStyle(StudioTheme.ink)\n    .padding()\n    .background(StudioTheme.paper)"
+        },
+        {
+          "kind": "p",
+          "text": "Start with the tokens. Build the components from them. When the brand shifts, you change the token, and the buttons, cards, and fields move together."
+        }
+      ]
+    },
+    {
+      "slug": "shadows-that-stay-quiet",
+      "title": "Shadows That Stay Quiet",
+      "excerpt": "Depth should be felt, not seen. Two black layers, a positive Y offset, and an opacity that never passes 12 percent.",
+      "category": "Craft",
+      "tags": [
+        "shadows",
+        "depth",
+        "motion"
+      ],
+      "date": "2 April 2026",
+      "read": "4 min",
+      "cover": "shadow",
+      "blocks": [
+        {
+          "kind": "p",
+          "text": "A heavy shadow makes an interface look like it is trying. On a Mac-like surface, shadow is a whisper: enough to separate a card from the page, never enough to become a second design."
+        },
+        {
+          "kind": "p",
+          "text": "The studio rule is strict. Never more than two shadows on one element. Never a grey shadow — pure black, written as rgba(0, 0, 0, …). Never an opacity above 12 percent. Light always falls so the offset is on the positive Y axis, downward."
+        },
+        {
+          "kind": "p",
+          "text": "Hover does not invent a new shadow. It doubles the blur, doubles the offset, and doubles the opacity. Because the resting opacity is 6 percent, the hover lands exactly on the 12 percent ceiling. The change takes 200 milliseconds, with ease, on both shadow and transform."
+        },
+        {
+          "kind": "quote",
+          "text": "If a shadow needs a third layer to be understood, the surface is wrong — not the shadow."
+        }
+      ]
+    },
+    {
+      "slug": "a-type-scale-you-can-share",
+      "title": "A Type Scale You Can Share",
+      "excerpt": "A display title at 4rem, a body at 1rem, and weights from Light to Bold. The scale is the part of the system people actually read.",
+      "category": "Craft",
+      "tags": [
+        "typography",
+        "scale",
+        "tokens"
+      ],
+      "date": "21 April 2026",
+      "read": "5 min",
+      "cover": "type",
+      "blocks": [
+        {
+          "kind": "p",
+          "text": "Type fails quietly. Someone sets a heading at 44 pixels, someone else at 40, and the product starts to look like two products. A scale prevents that. Every role has a size in rem, a line-height, a letter-spacing, and a weight."
+        },
+        {
+          "kind": "p",
+          "text": "The studio display size is 64 pixels, which is 4rem when the root is 16 pixels. It is Light, tightly leaded, and tracked slightly closed — the way large Apple interfaces set a title, without shouting. Body text stays at 1rem with a line-height of 1.55, which is comfortable for essays and for interface copy."
+        },
+        {
+          "kind": "p",
+          "text": "Two families are enough. IBM Plex Sans, from Google Fonts, is the face this site actually ships, so Windows, Android, and Linux match. The Apple system stack — SF Pro on Apple platforms — is the reference for native work. Weights stop at five: Light, Regular, Medium, Semibold, Bold."
+        },
+        {
+          "kind": "p",
+          "text": "Publish the table. Let the live specimen sit next to it. If a size is not in the scale, it is not in the product."
+        }
+      ]
+    },
+    {
+      "slug": "colour-as-a-shared-language",
+      "title": "Colour as a Shared Language",
+      "excerpt": "Indigo is the room. Paper is the page. Brass is the mark you notice. A palette works when everyone can name it.",
+      "category": "Practice",
+      "tags": [
+        "colour",
+        "contrast",
+        "brand"
+      ],
+      "date": "9 May 2026",
+      "read": "4 min",
+      "cover": "colour",
+      "blocks": [
+        {
+          "kind": "p",
+          "text": "Ha Freelance is built on two indigos. Primary background is #3B35AF. Webpage sections step down to #32288C. They are close on purpose: the page changes temperature without changing subject."
+        },
+        {
+          "kind": "p",
+          "text": "Reading does not happen directly on that field for long passages. Cards and essays sit on paper, #F6F3EC, with ink, #1B1740. The contrast is deliberate, and it is also where the soft shadow can be seen. Black at 6 percent disappears on deep indigo; it reads on paper."
+        },
+        {
+          "kind": "p",
+          "text": "Secondary colours — periwinkle and mist — support tags, quiet labels, and hairlines. Brass, #D4A24C, is the accent: focus rings, the active rule, a single mark. It is not body text. On indigo it is too close to the contrast floor for small type, so the system refuses that job."
+        },
+        {
+          "kind": "note",
+          "text": "Name every swatch. Put the hex next to it. If a colour cannot say what it is for, it does not belong in the palette."
+        }
+      ]
+    },
+    {
+      "slug": "handoff-without-the-gap",
+      "title": "Handoff Without the Translation Gap",
+      "excerpt": "Designers and developers do not need a longer specification. They need the same names for the same things.",
+      "category": "Practice",
+      "tags": [
+        "handoff",
+        "workflow",
+        "onboarding"
+      ],
+      "date": "28 May 2026",
+      "read": "4 min",
+      "cover": "handoff",
+      "blocks": [
+        {
+          "kind": "p",
+          "text": "Handoff breaks when one side says “the soft card” and the other side rebuilds it from a screenshot. A system replaces the translation. The button is btn-paper. The shadow is shadow-rest. The section background is section, not “a slightly darker purple”."
+        },
+        {
+          "kind": "p",
+          "text": "That shared language shortens review. It also shortens the first week for someone new. They can open the typography page, the shadow page, and the colour page and see the rule next to a working example."
+        },
+        {
+          "kind": "p",
+          "text": "Keep the files boring. Tokens live in one stylesheet. Posts live in one content module. Components are used, not copied. When the hover shadow changes, it changes in the token, and every card follows."
+        },
+        {
+          "kind": "p",
+          "text": "A design system is not a poster. It is a workflow. The maintenance is the point — and it gets cheaper as the product, the team, and the platforms grow."
+        }
+      ]
+    }
+  ],
+  "swatches": [
+    {
+      "name": "Primary Indigo",
+      "hex": "#3B35AF",
+      "token": "canvas",
+      "group": "Primary",
+      "usage": "Main website background. Navigation, hero, and the default page field.",
+      "on": "paper"
+    },
+    {
+      "name": "Deep Indigo",
+      "hex": "#32288C",
+      "token": "section",
+      "group": "Primary",
+      "usage": "Homepage and webpage sections. A quieter band inside the same hue.",
+      "on": "paper"
+    },
+    {
+      "name": "Night",
+      "hex": "#221C62",
+      "token": "night",
+      "group": "Primary",
+      "usage": "Footer, pressed states, and the mobile menu panel.",
+      "on": "paper"
+    },
+    {
+      "name": "Ink",
+      "hex": "#1B1740",
+      "token": "ink",
+      "group": "Primary",
+      "usage": "Text and icons on paper. Never place long ink text on indigo.",
+      "on": "paper"
+    },
+    {
+      "name": "Periwinkle",
+      "hex": "#A39EE0",
+      "token": "periwinkle",
+      "group": "Secondary",
+      "usage": "Secondary fills for icon tiles and quiet supporting marks.",
+      "on": "ink"
+    },
+    {
+      "name": "Mist",
+      "hex": "#D9D6F2",
+      "token": "mist",
+      "group": "Secondary",
+      "usage": "Secondary text and hairlines on indigo. Not for text on paper.",
+      "on": "ink"
+    },
+    {
+      "name": "Paper",
+      "hex": "#F6F3EC",
+      "token": "paper",
+      "group": "Secondary",
+      "usage": "Cards, essays, inputs, and any surface where shadow must stay visible.",
+      "on": "ink"
+    },
+    {
+      "name": "Brass",
+      "hex": "#D4A24C",
+      "token": "brass",
+      "group": "Accent",
+      "usage": "Accent only: focus rings, the active rule, and one mark. Not for small text.",
+      "on": "ink"
+    }
+  ],
+  "typeRoles": [
+    {
+      "role": "Display",
+      "family": "IBM Plex Sans / SF Pro Display",
+      "weight": "Light 300",
+      "px": "64",
+      "rem": "4",
+      "line": "1.05",
+      "tracking": "-0.03em",
+      "sample": "Welcome to Ha Freelance",
+      "cssWeight": 300,
+      "cssSize": "4rem"
+    },
+    {
+      "role": "Heading 1",
+      "family": "IBM Plex Sans / SF Pro",
+      "weight": "Semibold 600",
+      "px": "48",
+      "rem": "3",
+      "line": "1.1",
+      "tracking": "-0.025em",
+      "sample": "A shared source of truth",
+      "cssWeight": 600,
+      "cssSize": "3rem"
+    },
+    {
+      "role": "Heading 2",
+      "family": "IBM Plex Sans / SF Pro",
+      "weight": "Semibold 600",
+      "px": "36",
+      "rem": "2.25",
+      "line": "1.15",
+      "tracking": "-0.02em",
+      "sample": "Key benefits",
+      "cssWeight": 600,
+      "cssSize": "2.25rem"
+    },
+    {
+      "role": "Heading 3",
+      "family": "IBM Plex Sans / SF Pro",
+      "weight": "Semibold 600",
+      "px": "28",
+      "rem": "1.75",
+      "line": "1.2",
+      "tracking": "-0.015em",
+      "sample": "Typography",
+      "cssWeight": 600,
+      "cssSize": "1.75rem"
+    },
+    {
+      "role": "Heading 4",
+      "family": "IBM Plex Sans / SF Pro",
+      "weight": "Semibold 600",
+      "px": "22",
+      "rem": "1.375",
+      "line": "1.3",
+      "tracking": "-0.01em",
+      "sample": "Soft shadow",
+      "cssWeight": 600,
+      "cssSize": "1.375rem"
+    },
+    {
+      "role": "Body large",
+      "family": "IBM Plex Sans / SF Pro Text",
+      "weight": "Regular 400",
+      "px": "18",
+      "rem": "1.125",
+      "line": "1.6",
+      "tracking": "0",
+      "sample": "Build new screens from reusable components instead of starting from scratch.",
+      "cssWeight": 400,
+      "cssSize": "1.125rem"
+    },
+    {
+      "role": "Body",
+      "family": "IBM Plex Sans / SF Pro Text",
+      "weight": "Regular 400",
+      "px": "16",
+      "rem": "1",
+      "line": "1.55",
+      "tracking": "0",
+      "sample": "A design system helps a digital product remain consistent as it grows.",
+      "cssWeight": 400,
+      "cssSize": "1rem"
+    },
+    {
+      "role": "Body small",
+      "family": "IBM Plex Sans / SF Pro Text",
+      "weight": "Regular 400",
+      "px": "14",
+      "rem": "0.875",
+      "line": "1.5",
+      "tracking": "0.005em",
+      "sample": "Update a shared token once and the product follows.",
+      "cssWeight": 400,
+      "cssSize": "0.875rem"
+    },
+    {
+      "role": "Caption",
+      "family": "IBM Plex Sans / SF Pro Text",
+      "weight": "Medium 500",
+      "px": "12",
+      "rem": "0.75",
+      "line": "1.4",
+      "tracking": "0.02em",
+      "sample": "Display · 4rem · 64px at a 16px root",
+      "cssWeight": 500,
+      "cssSize": "0.75rem"
+    },
+    {
+      "role": "Label",
+      "family": "IBM Plex Sans / SF Pro Text",
+      "weight": "Semibold 600",
+      "px": "13",
+      "rem": "0.8125",
+      "line": "1.2",
+      "tracking": "0.08em",
+      "sample": "Designer System Studio",
+      "cssWeight": 600,
+      "cssSize": "0.8125rem"
+    },
+    {
+      "role": "Button",
+      "family": "IBM Plex Sans / SF Pro Text",
+      "weight": "Medium 500",
+      "px": "15",
+      "rem": "0.9375",
+      "line": "1",
+      "tracking": "0.01em",
+      "sample": "Read the essay",
+      "cssWeight": 500,
+      "cssSize": "0.9375rem"
+    }
+  ],
+  "weights": [
+    {
+      "label": "Light",
+      "value": 300
+    },
+    {
+      "label": "Regular",
+      "value": 400
+    },
+    {
+      "label": "Medium",
+      "value": 500
+    },
+    {
+      "label": "Semibold",
+      "value": 600
+    },
+    {
+      "label": "Bold",
+      "value": 700
+    }
+  ],
+  "shadowRules": [
+    {
+      "rule": "Opacity ceiling",
+      "spec": "Never exceed 12% on macOS UI"
+    },
+    {
+      "rule": "Shadow layering",
+      "spec": "Maximum of 2 shadows per element"
+    },
+    {
+      "rule": "Light direction",
+      "spec": "Always use a positive Y-axis offset (Y+)"
+    },
+    {
+      "rule": "Hover lift",
+      "spec": "Double the blur and offset, and double the opacity"
+    },
+    {
+      "rule": "Shadow colour",
+      "spec": "Pure black using rgba(0,0,0,…); never use grey shadows"
+    },
+    {
+      "rule": "Transition",
+      "spec": "200ms ease for shadow and transform changes"
+    }
+  ],
+  "shadowTokens": {
+    "rest": "0 1px 2px rgba(0,0,0,0.06), 0 6px 16px rgba(0,0,0,0.06)",
+    "lift": "0 2px 4px rgba(0,0,0,0.12), 0 12px 32px rgba(0,0,0,0.12)"
+  }
+}
