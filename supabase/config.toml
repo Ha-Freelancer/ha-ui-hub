@@ -1,0 +1,5 @@
+# Deploy only to the explicitly approved sandbox backend.
+[functions.stripe-webhook]
+verify_jwt = false # Stripe requests are authenticated by their signed raw body.
+[functions.secure-download]
+verify_jwt = false # Handler authenticates real user token via Auth getUser().

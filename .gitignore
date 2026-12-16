@@ -1,3 +1,9 @@
 .DS_Store
 DerivedData/
 xcuserdata/
+
+# Never commit sandbox or production credentials / paid archives
+.env
+.env.*
+!.env.example
+ha-ui-starter-design-system.zip

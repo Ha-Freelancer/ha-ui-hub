@@ -60,3 +60,22 @@ Write section headings in sentence case, keep body copy direct, and use link tex
 ## Source
 
 The original [Ha Ui Hub repository](https://github.com/Ha-Freelancer/ha-ui-hub) introduced the UI and UX hub. Its companion [Ha Freelance design system](https://github.com/Ha-Freelancer/Ha-freelance-as-design-system-) supplies the palette, type roles, shadow rules, and articles. The native specimens use SF Pro, the Apple-platform typeface named in the design system.
+
+## Stripe sandbox — £9.99 Starter Design System
+
+This branch introduces a **sandbox-only** Starter product card using the existing Stripe test Payment Link. HTTPS web browsers show the Starter card; bundled offline StudioWeb continues to show the previous design demos. Existing Pro and Max are free-access demo samples, not actual paid products. The Starter ZIP must never be added to the public repository, app bundle, or public storage.
+
+### Setup (no Codespaces needed)
+
+1. Use the approved Supabase project and apply `supabase/schema/ha-ui-sandbox.sql` once. Check row-level security and verify the private bucket before upload.
+2. Deploy `stripe-webhook` and `secure-download` Edge Functions with their shared dependencies. Their gateway JWT setting is disabled intentionally: the first verifies Stripe's raw-body webhook signature, the second checks a Supabase Auth token via getUser.
+3. In Stripe sandbox Dashboard create a restricted **test** API key (`rk_test_` prefix), with read access to Checkout Sessions, Payment Intents and Charges. In Supabase Edge Function secrets set `HA_STRIPE_TEST_KEY` directly. Do not paste keys into chat or source.
+4. In Stripe sandbox Workbench create a webhook endpoint for the deployed stripe-webhook URL. Select `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `charge.refunded` and `charge.dispute.created`. Store the endpoint signing secret directly in Supabase as `HA_STRIPE_WEBHOOK_SECRET`. Confirm delivery succeeds with a new test purchase before proceeding.
+5. Upload the finished file `ha-ui-starter-design-system.zip` to the **private** `ha-ui-starter-private` bucket; do not grant public object policies.
+6. Host StudioWeb over HTTPS. Configure Supabase Authentication's email template to send its six-digit token (email OTP rather than the default magic link); set the correct Site URL and permitted redirects. Set `HA_ALLOWED_ORIGIN` to that exact HTTPS origin, then set `siteOrigin` and `downloadsEnabled: true` in the public `checkout-config.js` only after all dependencies work.
+7. Edit the existing **sandbox** Payment Link after-payment setting to redirect to the hosted `success.html` (optionally append the Checkout Session placeholder for correlation; the page does not trust it). No live keys, live links, or real cards. Until hosting is confirmed, leave Stripe's existing hosted confirmation enabled.
+8. On iPhone Safari use the Stripe sandbox test card 4242 4242 4242 4242, a future expiry and any three-digit CVC; return to Ha UI Hub, verify your checkout email, and download via the five-minute signed URL. Try another email; no download should be authorised. Also test a declined card, delayed payment, forged webhook, duplicate webhook, refund, and expired URL.
+
+The webhook records only a completed, paid GBP 999 session, one exact Stripe Price and Product, a successful PaymentIntent and unrefunded/undisputed charge. The download function checks the logged-in verified email and gets fresh Stripe state before signing the fixed private object for five minutes. Duplicate deliveries do not create another entitlement. Refunds/disputes block new links; previously issued links may remain valid until expiry. Existing historical purchases are not automatically backfilled.
+
+`node --test Tools/tests/stripe-sandbox.test.mjs` runs the payment and ownership guard tests. Deploy and verify the actual Edge Functions, Auth OTP and private file separately before enabling delivery.
