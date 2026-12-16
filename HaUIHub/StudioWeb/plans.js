@@ -1,3 +1,17 @@
+// Only hosted HTTPS websites show the Stripe sandbox storefront.
+const hostedCheckout = window.location.protocol === "https:";
+const starterSection = document.querySelector("#starter");
+if (hostedCheckout) {
+  starterSection.hidden = false;
+  if (window.HA_CHECKOUT?.downloadsEnabled === true &&
+      window.location.origin === window.HA_CHECKOUT.siteOrigin) {
+    document.querySelector("#starter-notice").textContent =
+      "Use your checkout email to access your verified sandbox download.";
+  }
+} else {
+  document.querySelector("#payment-options").hidden = false;
+}
+
 const review = document.querySelector(".plan-review");
 const title = document.querySelector("#review-title");
 const price = review.querySelector(".review-price");
@@ -24,7 +38,7 @@ for (const button of document.querySelectorAll("[data-review]")) {
     price.textContent = card.querySelector(".plan-price").textContent;
     description.textContent = plan === "trial" ? "Choose a file to save." : "Demo checkout. No payment has been taken.";
     checkoutPlan = name + " · " + price.textContent;
-    reviewPayment.hidden = plan === "trial";
+    reviewPayment.hidden = plan === "trial" || hostedCheckout;
     downloads.replaceChildren(...files[plan].map(([label, file]) => {
       const link = document.createElement("a");
       link.href = "downloads/" + file;

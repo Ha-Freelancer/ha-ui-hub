@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>My downloads | Ha UI Hub</title>
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="plans.css">
+  <script src="checkout-config.js" defer></script>
+  <script src="downloads.js" defer></script>
+</head>
+<body>
+  <main class="shell checkout-page">
+    <section class="checkout-panel" aria-labelledby="download-title">
+      <p class="eyebrow">Sandbox order</p>
+      <h1 id="download-title">My downloads</h1>
+      <p>Ha UI Starter Design System · £9.99</p>
+      <p id="download-status" role="status" aria-live="polite">Secure downloads are not yet enabled.</p>
+      <form id="email-form" hidden>
+        <label for="checkout-email">Email address used at checkout</label>
+        <input id="checkout-email" type="email" autocomplete="email" required>
+        <button class="plan-button" type="submit">Send verification code</button>
+      </form>
+      <form id="otp-form" hidden>
+        <label for="checkout-otp">Email verification code</label>
+        <input id="checkout-otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+        <button class="plan-button" type="submit">Verify email</button>
+        <button class="outline-button" id="change-email" type="button">Change email or resend code</button>
+      </form>
+      <button class="plan-button" id="get-download" type="button" hidden>Check payment and unlock download</button>
+      <a class="plan-button checkout-link" id="download-link" hidden rel="noreferrer">Download ZIP</a>
+      <a href="plans.html">Back to plans</a>
+    </section>
+  </main>
+</body>
+</html>

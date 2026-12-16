@@ -7,6 +7,7 @@
   <title>Plans | Ha Ui Hub</title>
   <link rel="stylesheet" href="studio.css">
   <link rel="stylesheet" href="plans.css">
+  <script src="checkout-config.js" defer></script>
   <script src="plans.js" defer></script>
 </head>
 <body>
@@ -28,6 +29,20 @@
       <h1>Plans</h1>
       <p>Download a starter HTML card, a Tailwind example, or the full studio source.</p>
     </header>
+
+    <section class="starter-glass" id="starter" aria-labelledby="starter-name" hidden>
+      <div>
+        <p class="eyebrow">Stripe sandbox · No real payments</p>
+        <h2 id="starter-name">Ha UI Starter Design System</h2>
+        <p>Downloadable UI components and design resources.</p>
+      </div>
+      <div class="starter-actions">
+        <p class="plan-price">£9.99</p>
+        <a class="plan-button checkout-link" id="starter-checkout" href="https://buy.stripe.com/test_eVqeVd879dDXbdoeaJes000" rel="noreferrer">Buy now — test checkout</a>
+        <p id="starter-notice" role="status">Sandbox checkout only. Secure ZIP delivery is not yet enabled.</p>
+        <a href="downloads.html">My downloads</a>
+      </div>
+    </section>
 
     <div class="plans-grid">
       <article class="plan-card" data-plan="trial" aria-labelledby="trial-name">
@@ -67,7 +82,7 @@
       </article>
     </div>
 
-    <section class="payment-panel" id="payment-options" aria-labelledby="payment-title">
+    <section class="payment-panel" id="payment-options" aria-labelledby="payment-title" hidden>
       <h2 id="payment-title" tabindex="-1">Payment options</h2>
       <p class="selected-payment-plan" id="selected-payment-plan" hidden></p>
       <fieldset class="payment-methods">
@@ -124,7 +139,7 @@
       <p class="review-price"></p>
       <p class="review-description"></p>
       <div class="plan-downloads" id="review-downloads"></div>
-      <button class="plan-button" id="review-payment" type="button" hidden>Continue to payment options</button>
+      <button class="plan-button" id="review-payment" type="button" hidden>Continue to payment demo</button>
       <form method="dialog">
         <button class="plan-button" type="submit">Done</button>
       </form>

@@ -120,3 +120,28 @@
   .plan-card { max-width: 35rem; width: 100%; }
 }
 @media (max-width: 36rem) { .payment-inputs { grid-template-columns: 1fr; } }
+
+/* Hosted Starter sandbox storefront. Offline payment demos remain unchanged. */
+.starter-glass {
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: center; gap: 1.2rem; padding: clamp(1.2rem, 4vw, 2.5rem);
+  border-radius: 24px; margin-bottom: 1.25rem; color: #fff;
+  border: 1px solid rgb(255 255 255 / .45);
+  background: linear-gradient(135deg, #5650b1, #32288c);
+  box-shadow: 0 12px 32px rgb(27 23 64 / .24), inset 0 1px 0 rgb(255 255 255 / .24);
+  -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px);
+}
+.starter-glass h2 { font-size: clamp(1.5rem, 5vw, 2.6rem); line-height: 1.15; margin: .6rem 0; }
+.starter-glass .eyebrow, .starter-glass #starter-notice { color: #e5e3ff; }
+.starter-actions { display: grid; gap: .75rem; }
+.checkout-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; min-height: 52px; text-align: center; border-radius: 16px; }
+.starter-glass a:focus-visible { outline-color: #fff; }
+.starter-glass[hidden], .payment-panel[hidden] { display: none; }
+.checkout-page { margin-block: 2rem; }
+.checkout-panel { max-width: 34rem; margin-inline: auto; padding: clamp(1.25rem, 5vw, 2rem); border-radius: 24px; background: var(--paper); box-shadow: var(--lift); display: grid; gap: 1rem; }
+.checkout-panel h1 { font-size: clamp(2rem, 8vw, 3rem); margin: 0; }
+.checkout-panel form { display: grid; gap: .6rem; }
+.checkout-panel input { width: 100%; }
+.checkout-panel [hidden] { display: none !important; }
+.checkout-panel .plan-button:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 48rem) { .starter-glass { grid-template-columns: 1fr; } }
