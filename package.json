@@ -1,0 +1,13 @@
+{
+  "name": "ha-ui-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Checks for the Ha UI Hub Studio website.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "for file in HaUIHub/StudioWeb/*.js; do node --check \"$file\" || exit 1; done",
+    "test": "node Tools/verify-email.test.cjs"
+  }
+}
