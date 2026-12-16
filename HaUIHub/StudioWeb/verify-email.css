@@ -1,0 +1,2 @@
+#verify-form[hidden], #verify-intro[hidden] { display: none !important; }
+#verify-status:not(:empty) { margin-block: 0 1rem; overflow-wrap: anywhere; }
