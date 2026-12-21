@@ -1,0 +1,45 @@
+name: HaUIHub iOS Simulator Tests
+on:
+  push:
+    branches:
+      - feature/ha-ui-hub-swift62-ios26
+
+permissions:
+  contents: read
+
+jobs:
+  ios-tests:
+    runs-on: macos-26
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
+    steps:
+      - name: Fetch exact public repository commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/source"
+          git -C "$RUNNER_TEMP/source" fetch --depth=1 https://github.com/Ha-Freelancer/ha-ui-hub.git "$GITHUB_SHA"
+          git -C "$RUNNER_TEMP/source" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/source" rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Test Swift package in iOS 26.2 simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun swift --version
+          package="$RUNNER_TEMP/HaUIHubPackage"
+          mkdir -p "$package"
+          cp -R "$RUNNER_TEMP/source/Package.swift" "$RUNNER_TEMP/source/Sources" "$RUNNER_TEMP/source/Tests" "$package/"
+          cd "$package"
+          swift package dump-package
+          xcrun simctl list devices available
+          simulator="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for k,ds in devices.items() if k.endswith(".iOS-26-2") for d in ds if d["name"] == "iPhone 17" and d["isAvailable"]))')"
+          xcodebuild -list -json > schemes.json
+          scheme="$(python3 -c 'import json; j=json.load(open("schemes.json")); names=(j.get("workspace") or j.get("project") or {}).get("schemes", []); print(next(s for s in ("HaUIHub-Package", "HaUIHub") if s in names))')"
+          xcodebuild test \
+            -scheme "$scheme" \
+            -destination "platform=iOS Simulator,id=$simulator" \
+            -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/HaUIHubTests.xcresult" \
+            CODE_SIGNING_ALLOWED=NO
