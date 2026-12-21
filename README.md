@@ -13,6 +13,89 @@ xcodebuild -project HaUIHub.xcodeproj -scheme HaUIHub \
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
 
+## HaUIHub Swift package (iOS 26)
+
+The root `Package.swift` defines a separate Swift 6.2 library with an iOS 26
+minimum. It does not change the existing `HaUIHub.xcodeproj` application,
+its Swift 5 language mode, its iOS 17 deployment target, or the studio website.
+The existing app intentionally does not link this package.
+
+### Use the library in a new iOS 26 app
+
+Use Xcode 26 or later with the Swift 6.2 toolchain and an iOS 26 SDK. After the
+package is published, add this repository in **File > Add Package Dependencies**
+and select the `HaUIHub` library product. For local testing, select **Add Local**
+and choose this checkout. The consuming target must target iOS 26 or later.
+
+```swift
+import SwiftUI
+import HaUIHub
+
+struct LibraryExample: View {
+    @State private var name = ""
+    @State private var message = ""
+
+    var body: some View {
+        VStack(spacing: HaTokens.Spacing.lg) {
+            HaGlassCard {
+                Text("Welcome to Ha UI Hub")
+                    .haTypography(.heading3)
+            }
+            HaGlassTextField("Name", text: $name, placeholder: "Your name")
+            HaGlassGroup {
+                HStack {
+                    HaGlassButton("Save", systemImage: "checkmark") {
+                        message = "Saved " + name
+                    }
+                    HaGlassButton("Clear", kind: .secondary) {
+                        name = ""
+                        message = ""
+                    }
+                }
+            }
+            if !message.isEmpty {
+                Text(message).haTypography(.body)
+            }
+        }
+        .padding()
+    }
+}
+```
+
+Use `HaTokens.Palette`, `Spacing`, `Radius`, `Control`, `Shadow`, and
+`HaTypeRole` for consistent foundations. The palette, spacing, type roles, and
+shadow layers are a typed snapshot of the current studio definitions in
+`HaUIHub/StudioContent.json`, `HaUIHub/StudioTheme.swift`, and the existing
+pattern catalogue. Update the package tokens and matching tests when those
+definitions change. The primary action (#0610FC) and icon tile (#9DACFB)
+are additional library brand tokens; they do not replace existing app colours.
+
+The components use native SwiftUI Liquid Glass. The operating system controls
+the material and its optical effects; no fixed blur or opacity is asserted.
+Button styles use the brand blue as a tint for primary actions. Reduce
+Transparency switches to opaque system surfaces and standard button styles.
+Dynamic Type scales fonts; the reference tracking and line-height multipliers
+are metadata, not enforced by the font modifier. Use glass selectively for
+compact controls; verify contrast against the actual composited background.
+
+### Build and test both targets separately
+
+- Open the root `Package.swift` in Xcode 26+ as a Swift package, choose an
+  iOS 26 simulator and the package scheme, then use Product > Build and
+  Product > Test. This runs the token tests and iOS SwiftUI hosting smoke tests.
+- With Swift 6.2+ installed, run `swift package dump-package` and `swift test`
+  from the package root to validate the manifest and platform-independent
+  token tests. The SwiftUI UI and hosting tests compile only on iOS, not on
+  a macOS or Linux host.
+- Independently open `HaUIHub.xcodeproj` and build the existing app with the
+  simulator command in the previous section. Verify the app still launches on
+  iOS 17; do not change its deployment target to attach the iOS 26 package.
+
+On an iOS 26 simulator or device, also manually check both button variants,
+loading and disabled states, text editing, VoiceOver, large Dynamic Type,
+light/dark appearance, Reduce Transparency, and real-background contrast.
+The hosting smoke tests do not replace interaction or visual testing.
+
 ## Open the studio webpage in a browser
 
 Open `HaUIHub/StudioWeb/index.html`, or serve `HaUIHub/StudioWeb` with a static web server. The same HTML, CSS, and JavaScript are bundled into the app and displayed by its SwiftUI WebKit view.
