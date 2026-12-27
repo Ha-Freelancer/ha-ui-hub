@@ -224,7 +224,6 @@
 <button id="haSignupSubmit" class="cta account-action" type="submit">Sign up</button>
 <p id="haSignupStatus" class="account-status" role="status"></p>
 </form>
-<div class="account-social"><p>If you don’t have an account, please sign up with Google or Apple.</p><div class="account-social-buttons"><button class="quiet" type="button" data-auth-purpose="signup" data-auth-provider="Google">Continue with Google</button><button class="quiet" type="button" data-auth-purpose="signup" data-auth-provider="Apple">Continue with Apple</button></div><p class="account-provider-status" role="status"></p></div>
 <div class="account-verify" id="haVerifySection"><h3>Verify your account</h3><p>Enter the six-digit code from your email, or use its confirmation link. For an existing legacy account, select Legacy account below before verifying.</p>
 <a class="account-verify-link" href="#haVerifySection">Verify your account</a>
 <button type="button" class="cta account-dark" id="haSendVerification">Send me a verification email</button>
@@ -243,7 +242,7 @@
 <div class="account-social"><button id="haRecover" type="button" class="quiet">Forgot your password?</button><p id="haRecoveryStatus" class="account-status" role="status"></p></div>
 <form id="haResetForm" class="account-form" hidden novalidate><h3>Set a new password</h3><p>Choose a new password for your verified account.</p><label for="haNewPassword">New password<input id="haNewPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><label for="haConfirmPassword">Confirm new password<input id="haConfirmPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><button type="submit" class="cta account-action">Update password</button><p id="haResetStatus" class="account-status" role="status"></p></form>
 <button id="haSignout" type="button" class="quiet" hidden>Sign out</button>
-<div class="account-social"><div class="account-social-buttons"><button class="quiet" type="button" data-auth-purpose="signin" data-auth-provider="Google">Continue with Google</button><button class="quiet" type="button" data-auth-purpose="signin" data-auth-provider="Apple">Continue with Apple</button></div><p class="account-provider-status" role="status"></p><a href="#haVerifySection">Verify your account</a></div>
+<div class="account-social"><a href="#haVerifySection">Verify your account</a></div>
 </div></section>
 <dialog id="haVerifiedDialog" class="account-dialog"><div class="account-dialog-card"><span class="account-check" aria-hidden="true">✓</span><h3>Email verified</h3><p>Your account has been successfully verified. Please log in to your account.</p><button type="button" id="haVerifiedSignin" class="cta account-action">Go to sign in</button><button type="button" id="haVerifiedClose" class="quiet">Close</button></div></dialog>
 <section id="live-chat" class="live-chat">
