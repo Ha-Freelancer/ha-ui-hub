@@ -25,16 +25,31 @@ jobs:
             const browser=await chromium.launch({headless:true});
             const context=await browser.newContext({viewport:{width:2560,height:1600},screen:{width:2560,height:1600},deviceScaleFactor:1,serviceWorkers:'block'});
             const writeRequests=[],errors=[],results=[];
+            const readMethods=new Set(['GET','HEAD','OPTIONS']);
+            // Diagnostic labels only: never exempt a request from the write guard.
+            const diagnosticPaths=new Set(['/cdn-cgi/rum','/cdn-cgi/beacon','/analytics','/telemetry','/beacon','/collect','/api/analytics','/api/telemetry','/api/events','/auth/v1/token','/auth/v1/signup','/auth/v1/verify','/auth/v1/logout','/auth/v1/otp','/auth/v1/recover','/auth/v1/resend','/auth/v1/user']);
+            let phase='setup';
             await context.route('**/*',async route=>{
-              const method=route.request().method();
-              if(!['GET','HEAD','OPTIONS'].includes(method)){writeRequests.push(method);return route.abort();}
-              return route.continue();
+              const request=route.request(),method=request.method().toUpperCase();
+              if(readMethods.has(method))return route.continue();
+              // Never log query strings, fragments, credentials, headers, or request bodies.
+              let origin='[unknown origin]',endpoint='[unclassified path]';
+              try{
+                const target=new URL(request.url());
+                origin=target.origin;
+                if(diagnosticPaths.has(target.pathname))endpoint=target.pathname;
+              }catch{}
+              const blocked={method,origin,endpoint,resourceType:request.resourceType(),phase};
+              writeRequests.push(blocked);
+              console.log('BLOCKED_WRITE '+JSON.stringify(blocked));
+              return route.abort('blockedbyclient');
             });
             const page=await context.newPage();
             page.setDefaultTimeout(12000);
             page.on('pageerror',e=>errors.push(e.message));
             const L=s=>page.locator(s);
             const check=async (name,fn)=>{
+              phase=name;
               try{await fn();results.push({name,pass:true});console.log('PASS '+name);}
               catch(e){results.push({name,pass:false});console.log('FAIL '+name+': '+e.message);}
             };
@@ -167,6 +182,9 @@ jobs:
                 await L('#haChatCamera').click();assert.ok(!(await L('#haChatAttachMenu').isVisible()));
               });
               await check('No website JavaScript exceptions',async()=>assert.deepEqual(errors,[]));
+              // Keep the guard installed through context shutdown, then assert every attempt.
+              phase='teardown';
+              await context.close();
               await check('No outbound write requests attempted',async()=>assert.deepEqual(writeRequests,[]));
               const failed=results.filter(x=>!x.pass);
               console.log('DESKTOP_QA_RESULT '+JSON.stringify({passed:results.length-failed.length,failed:failed.length,failures:failed.map(x=>x.name),viewport:'2560x1600',engine:'Chromium',browserVersion:browser.version()}));

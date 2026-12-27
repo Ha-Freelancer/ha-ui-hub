@@ -23,12 +23,33 @@ jobs:
           const assert = require('node:assert/strict');
           (async () => {
             const browser = await webkit.launch({headless:true});
-            const context = await browser.newContext({...devices['iPhone 15'], viewport:{width:390,height:844}, screen:{width:390,height:844}});
+            const context = await browser.newContext({...devices['iPhone 15'], viewport:{width:390,height:844}, screen:{width:390,height:844}, serviceWorkers:'block'});
+            const errors = [], failures = [], writeRequests=[];
+            let passed=0;
+            const readMethods=new Set(['GET','HEAD','OPTIONS']);
+            // Diagnostic labels only: never exempt a request from the write guard.
+            const diagnosticPaths=new Set(['/cdn-cgi/rum','/cdn-cgi/beacon','/analytics','/telemetry','/beacon','/collect','/api/analytics','/api/telemetry','/api/events','/auth/v1/token','/auth/v1/signup','/auth/v1/verify','/auth/v1/logout','/auth/v1/otp','/auth/v1/recover','/auth/v1/resend','/auth/v1/user']);
+            let phase='setup';
+            await context.route('**/*',async route=>{
+              const request=route.request(),method=request.method().toUpperCase();
+              if(readMethods.has(method))return route.continue();
+              // Never log query strings, fragments, credentials, headers, or request bodies.
+              let origin='[unknown origin]',endpoint='[unclassified path]';
+              try{
+                const target=new URL(request.url());
+                origin=target.origin;
+                if(diagnosticPaths.has(target.pathname))endpoint=target.pathname;
+              }catch{}
+              const blocked={method,origin,endpoint,resourceType:request.resourceType(),phase};
+              writeRequests.push(blocked);
+              console.log('BLOCKED_WRITE '+JSON.stringify(blocked));
+              return route.abort('blockedbyclient');
+            });
             const page = await context.newPage();
-            const errors = [], failures = [];
             page.on('pageerror', e=>errors.push(e.message));
             const check = async (label,fn) => {
-              try { await fn(); console.log('PASS '+label); }
+              phase=label;
+              try { await fn(); passed++; console.log('PASS '+label); }
               catch(e) { failures.push(label); console.log('FAIL '+label+': '+e.message); }
             };
             const L = s=>page.locator(s);
@@ -97,7 +118,10 @@ jobs:
               });
               await check('Six digit verification field',async()=>{assert.equal(await L('#haVerifyCode').getAttribute('maxlength'),'6')});
               await check('No website JavaScript exceptions',async()=>assert.deepEqual(errors,[]));
-              console.log('MOBILE_QA_RESULT '+JSON.stringify({passed:11-failures.length,failed:failures.length,failures,viewport:'390x844',engine:'WebKit'}));
+              phase='teardown';
+              await context.close();
+              await check('No outbound write requests attempted',async()=>assert.deepEqual(writeRequests,[]));
+              console.log('MOBILE_QA_RESULT '+JSON.stringify({passed,failed:failures.length,failures,viewport:'390x844',engine:'WebKit',browserVersion:browser.version()}));
               if(failures.length)process.exitCode=1;
             }finally{await browser.close()}
           })().catch(e=>{console.error(e);process.exitCode=1});
