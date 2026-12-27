@@ -2,7 +2,8 @@ name: Ha UI live desktop browser QA
 on:
   push:
     branches: [feature/ha-ui-website-v35]
-    paths: [.github/workflows/ha-ui-live-desktop-qa.yml]
+    # Reverify desktop whenever either live browser QA workflow changes.
+    paths: [.github/workflows/ha-ui-live-desktop-qa.yml, .github/workflows/ha-ui-live-mobile-qa.yml]
 permissions: {}
 jobs:
   desktop:
