@@ -119,7 +119,27 @@ jobs:
                 await L('[data-filter="all"]').click();
               });
               await check('Icon search and detail dialog',async()=>{
-                await L('#iconGrid .icon-tile').first().waitFor({timeout:20000});
+                // The catalogue is lazy-loaded when its section enters the viewport.
+                // Open it through the real sidebar before waiting for rendered tiles.
+                await L('#siteSidebar a[href="#icon-library"]').click();
+                await page.waitForURL('**/#icon-library');
+                await L('#iconQuery').scrollIntoViewIfNeeded();
+                const first=L('#iconGrid .icon-tile').first();
+                try{
+                  await first.waitFor({state:'visible',timeout:20000});
+                  await first.scrollIntoViewIfNeeded();
+                  await page.waitForFunction(()=>{
+                    const img=document.querySelector('#iconGrid .icon-tile img');
+                    return Boolean(img&&!img.hidden&&img.complete&&img.naturalWidth>0);
+                  },null,{timeout:12000});
+                }catch(error){
+                  const state=await page.evaluate(()=>({
+                    status:document.getElementById('iconResults')?.textContent||'',
+                    tiles:document.querySelectorAll('#iconGrid .icon-tile').length
+                  }));
+                  console.log('ICON_LOAD_STATE '+JSON.stringify(state));
+                  throw error;
+                }
                 await L('#iconQuery').fill('home');
                 await L('#iconSearchForm button[type="submit"]').click();
                 const tile=L('#iconGrid .icon-tile[data-icon-id*="home"]').first();
