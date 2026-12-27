@@ -1,0 +1,103 @@
+name: Ha UI live iPhone viewport QA
+on:
+  push:
+    branches: [feature/ha-ui-website-v35]
+    paths: [.github/workflows/ha-ui-live-mobile-qa.yml]
+permissions: {}
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install pinned Playwright and WebKit
+        run: |
+          mkdir -p "$RUNNER_TEMP/ha-ui-qa"
+          cd "$RUNNER_TEMP/ha-ui-qa"
+          npm install --ignore-scripts --no-save --package-lock=false playwright@1.62.1
+          ./node_modules/.bin/playwright install --with-deps webkit
+      - name: Test public website with iPhone 15 WebKit viewport
+        run: |
+          cd "$RUNNER_TEMP/ha-ui-qa"
+          cat > qa.cjs <<'JS'
+          const {webkit, devices} = require('playwright');
+          const assert = require('node:assert/strict');
+          (async () => {
+            const browser = await webkit.launch({headless:true});
+            const context = await browser.newContext({...devices['iPhone 15'], viewport:{width:390,height:844}, screen:{width:390,height:844}});
+            const page = await context.newPage();
+            const errors = [], failures = [];
+            page.on('pageerror', e=>errors.push(e.message));
+            const check = async (label,fn) => {
+              try { await fn(); console.log('PASS '+label); }
+              catch(e) { failures.push(label); console.log('FAIL '+label+': '+e.message); }
+            };
+            const L = s=>page.locator(s);
+            const root = 'https://www.hafreelancer.co.uk/';
+            try {
+              await check('HTTPS public homepage', async()=> {
+                const r = await page.goto(root,{waitUntil:'domcontentloaded',timeout:30000});
+                assert.equal(r.status(),200);
+                assert.match(await page.title(),/Ha UI/);
+              });
+              await check('Exact 390 x 844 touch viewport',async()=>{
+                assert.deepEqual(await page.evaluate(()=>[innerWidth,innerHeight]),[390,844]);
+                assert.ok(await page.evaluate(()=>navigator.maxTouchPoints>0));
+              });
+              await check('No page horizontal overflow',async()=>{
+                const w=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+                console.log(JSON.stringify(w)); assert.ok(w.scroll<=w.client+1);
+              });
+              await check('Touch menu opens and links to chat',async()=>{
+                await L('#sidebarToggle').tap();
+                assert.equal(await L('#sidebarToggle').getAttribute('aria-expanded'),'true');
+                await L('#siteSidebar a[href="#live-chat"]').tap();
+                await page.waitForURL('**/#live-chat');
+                assert.equal(await L('#sidebarToggle').getAttribute('aria-expanded'),'false');
+              });
+              await check('Chat composer fits viewport',async()=>{
+                await L('#haChatInput').scrollIntoViewIfNeeded();
+                for(const s of ['#haChatInput','#haChatPlus','#haChatCamera','#haChatSend']){
+                  const b=await L(s).boundingBox(); assert.ok(b && b.width>0 && b.x>=-1 && b.x+b.width<=391,s+' outside viewport');
+                }
+              });
+              await check('Chat blank protection, text and demo reply',async()=>{
+                assert.ok(await L('#haChatSend').isDisabled());
+                await L('#haChatInput').fill('Hello QA');
+                await L('#haChatSend').tap();
+                await L('#haChatMessages').getByText('Hello QA',{exact:true}).waitFor();
+                await L('#haChatMessages').getByText('Hello! Welcome to Ha UI. What would you like to explore today?',{exact:true}).waitFor();
+                assert.ok(await L('#haChatSend').isDisabled());
+              });
+              await check('Touch attachment and camera menus',async()=>{
+                await L('#haChatPlus').tap();
+                assert.ok(await L('#haChatAttachMenu').isVisible());
+                await L('#haChatPlus').tap();
+                assert.ok(!(await L('#haChatAttachMenu').isVisible()));
+                await L('#haChatCamera').tap();
+                assert.ok(await L('#haChatAttachMenu').isVisible());
+                await L('#haChatCamera').tap();
+              });
+              await check('Chat reset',async()=>{
+                await L('#haChatReset').tap();
+                assert.equal(await L('#haChatMessages .ha-chat-row').count(),1);
+              });
+              await check('Signup and signin controls fit; no OAuth buttons',async()=>{
+                for(const section of ['#sign-up','#sign-in']){
+                  await page.goto(root+section,{waitUntil:'domcontentloaded'});
+                  const fields=L(section+' form input:visible');
+                  assert.ok(await fields.count()>0);
+                  for(const f of await fields.all()){
+                    await f.scrollIntoViewIfNeeded();
+                    const b=await f.boundingBox(); assert.ok(b && b.x>=-1 && b.x+b.width<=391,'field outside viewport');
+                  }
+                }
+                assert.equal(await L('[data-auth-provider]:visible').count(),0);
+              });
+              await check('Six digit verification field',async()=>{assert.equal(await L('#haVerifyCode').getAttribute('maxlength'),'6')});
+              await check('No website JavaScript exceptions',async()=>assert.deepEqual(errors,[]));
+              console.log('MOBILE_QA_RESULT '+JSON.stringify({passed:11-failures.length,failed:failures.length,failures,viewport:'390x844',engine:'WebKit'}));
+              if(failures.length)process.exitCode=1;
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node qa.cjs
