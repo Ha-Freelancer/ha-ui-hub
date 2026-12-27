@@ -26,7 +26,7 @@ jobs:
             const context = await browser.newContext({...devices['iPhone 15'], viewport:{width:390,height:844}, screen:{width:390,height:844}, serviceWorkers:'block'});
             const errors = [], failures = [], writeRequests=[];
             let passed=0;
-            const challengeKeys=new WeakMap(),challengeInitiators=new Map();
+            const challengeCandidates=new WeakMap(),jsdScriptPages=new WeakSet();
             const readMethods=new Set(['GET','HEAD','OPTIONS']);
             // Diagnostic labels only: never exempt a request from the write guard.
             const diagnosticPaths=new Set(['/cdn-cgi/rum','/cdn-cgi/beacon','/analytics','/telemetry','/beacon','/collect','/api/analytics','/api/telemetry','/api/events','/auth/v1/token','/auth/v1/signup','/auth/v1/verify','/auth/v1/logout','/auth/v1/otp','/auth/v1/recover','/auth/v1/resend','/auth/v1/user']);
@@ -48,31 +48,47 @@ jobs:
                 }).join('/');
               }catch{return '[invalid URL]';}
             }
-            // A Cloudflare-owned challenge is an expected infrastructure attempt only
-            // when both the exact managed namespace and the initiating script match.
-            // No request is exempted from interception, including Cloudflare.
+            // WebKit cannot reliably expose the XHR initiator stack. Cloudflare
+            // owns /cdn-cgi/; restrict attribution to its observed JSD POST
+            // route, and require a successful JSD script response on the same page.
+            // All non-read requests, including recognised JSD, are still aborted.
             const publicOrigin='https://www.hafreelancer.co.uk';
-            function challengeKey(method,url){
+            function isJsdPost(method,url){
               try{
                 const u=new URL(url);
-                if(method!=='POST'||u.origin!==publicOrigin||u.username||u.password||
-                  !u.pathname.startsWith('/cdn-cgi/challenge-platform/'))return null;
-                u.hash='';return u.href; // In-memory correlation only; never log this value.
-              }catch{return null;}
+                return method==='POST'&&u.origin===publicOrigin&&!u.username&&!u.password&&!/%(?:2f|5c|2e)/i.test(u.pathname)&&
+                  /^\/cdn-cgi\/challenge-platform\/h\/[bg]\/jsd\/[A-Za-z0-9._~-]+\/[A-Za-z0-9._~%+=:-]+\/[A-Za-z0-9._~%+=:-]+\/[A-Za-z0-9._~%+=:-]+$/.test(u.pathname);
+              }catch{return false;}
             }
-            function isChallengeScript(url){
-              try{const u=new URL(url);return u.origin===publicOrigin&&!u.username&&!u.password&&u.pathname.startsWith('/cdn-cgi/challenge-platform/scripts/');}
-              catch{return false;}
+            function isJsdScript(url){
+              try{
+                const u=new URL(url);
+                return u.origin===publicOrigin&&!u.username&&!u.password&&
+                  /^\/cdn-cgi\/challenge-platform\/(?:h\/[bg]\/)?scripts\/jsd\/(?:[A-Za-z0-9._~-]+\/)?[A-Za-z0-9._~-]+\.js$/.test(u.pathname);
+              }catch{return false;}
             }
-            function classifyWrites(requests,keys,initiators){
-              const remaining=new Map(initiators),cloudflare=[],unexpected=[];
+            function requestPage(request){
+              try{return request.frame().page();}catch{return null;}
+            }
+            function classifyWrites(requests,candidates,scriptPages){
+              const cloudflare=[],unexpected=[];
               for(const entry of requests){
-                const key=keys.get(entry),count=key?(remaining.get(key)||0):0;
-                if(entry.aborted&&count>0){remaining.set(key,count-1);cloudflare.push(entry);}
+                const page=candidates.get(entry);
+                if(entry.aborted&&page&&scriptPages.has(page))cloudflare.push(entry);
                 else unexpected.push(entry);
               }
               return {cloudflare,unexpected,allAborted:requests.every(entry=>entry.aborted)};
             }
+            context.on('response',response=>{
+              try{
+                const request=response.request(),page=requestPage(request);
+                if(page&&request.method()==='GET'&&request.resourceType()==='script'&&
+                  response.status()>=200&&response.status()<300&&isJsdScript(response.url())){
+                  jsdScriptPages.add(page);
+                  console.log('CLOUDFLARE_JSD_SCRIPT '+JSON.stringify({endpoint:safePath(response.url()),status:response.status()}));
+                }
+              }catch{}
+            });
             let phase='setup';
             await context.route('**/*',async route=>{
               const request=route.request(),method=request.method().toUpperCase();
@@ -86,8 +102,8 @@ jobs:
               }catch{}
               const blocked={method,origin,endpoint,resourceType:request.resourceType(),phase,aborted:false};
               writeRequests.push(blocked);
-              const key=blocked.resourceType==='xhr'?challengeKey(method,request.url()):null;
-              if(key)challengeKeys.set(blocked,key);
+              const candidatePage=blocked.resourceType==='xhr'&&isJsdPost(method,request.url())?requestPage(request):null;
+              if(candidatePage)challengeCandidates.set(blocked,candidatePage);
               try{
                 await route.abort('blockedbyclient');
                 blocked.aborted=true;
@@ -96,66 +112,6 @@ jobs:
                 // Never continue a write if interception fails. The final check fails closed.
                 console.log('WRITE_ABORT_FAILED '+JSON.stringify(blocked));
               }
-            });
-            // WebKit lacks Chromium's CDP initiator event. Observe the original
-            // XHR open/send caller without altering its arguments or permitting a write.
-            await context.exposeBinding('__haQAChallengeSource',(_source,report)=>{
-              const key=challengeKey('POST',report?.url);
-              if(key&&isChallengeScript(report?.openSource)&&isChallengeScript(report?.sendSource)){
-                challengeInitiators.set(key,(challengeInitiators.get(key)||0)+1);
-                console.log('WRITE_INITIATOR '+JSON.stringify({
-                  endpoint:safePath(report.url),openSource:safePath(report.openSource),
-                  sendSource:safePath(report.sendSource),type:'xhr-stack',phase
-                }));
-              }
-            });
-            await context.addInitScript(()=>{
-              const XHR=globalThis.XMLHttpRequest;
-              if(!XHR)return;
-              const nativeOpen=XHR.prototype.open,nativeSend=XHR.prototype.send;
-              const pending=new WeakMap(),origin='https://www.hafreelancer.co.uk';
-              function haQaCaller(){
-                // Safari stack frames use function@URL:line:column.
-                // Ignore only our named instrumentation frames, not application frames.
-                const stack=String(new Error().stack||'').split('\n');
-                for(const frame of stack){
-                  if(/\b(?:haQaCaller|haQaOpen|haQaSend)\b/.test(frame))continue;
-                  const match=frame.match(/https?:\/\/[^\s)]+/);
-                  if(match)return match[0].replace(/:\d+(?::\d+)?$/,'');
-                }
-                return '';
-              }
-              function isManagedScript(source){
-                try{const u=new URL(source);return u.origin===origin&&!u.username&&!u.password&&u.pathname.startsWith('/cdn-cgi/challenge-platform/scripts/');}
-                catch{return false;}
-              }
-              XHR.prototype.open=function haQaOpen(...args){
-                const result=Reflect.apply(nativeOpen,this,args);
-                pending.delete(this);
-                try{
-                  if(typeof args[0]!=='string'||args[0].toUpperCase()!=='POST'||typeof args[1]!=='string')return result;
-                  const u=new URL(args[1],location.href);
-                  if(u.origin!==origin||u.username||u.password||!u.pathname.startsWith('/cdn-cgi/challenge-platform/'))return result;
-                  const openSource=haQaCaller();
-                  if(isManagedScript(openSource)){u.hash='';pending.set(this,{url:u.href,openSource});}
-                }catch{}
-                return result;
-              };
-              XHR.prototype.send=function haQaSend(...args){
-                const candidate=pending.get(this);
-                pending.delete(this);
-                if(candidate){
-                  try{
-                    const sendSource=haQaCaller();
-                    if(isManagedScript(sendSource)&&typeof globalThis.__haQAChallengeSource==='function'){
-                      // Only the candidate URL and source frames are correlated in memory.
-                      // Never inspect the request body, headers or credentials.
-                      void Promise.resolve(globalThis.__haQAChallengeSource({...candidate,sendSource})).catch(()=>{});
-                    }
-                  }catch{}
-                }
-                return Reflect.apply(nativeSend,this,args);
-              };
             });
             const page = await context.newPage();
             page.on('pageerror', e=>errors.push(e.message));
@@ -233,7 +189,7 @@ jobs:
               phase='teardown';
               await context.close();
               await check('No unexpected outbound write attempts; every write intercepted',async()=>{
-                const safety=classifyWrites(writeRequests,challengeKeys,challengeInitiators);
+                const safety=classifyWrites(writeRequests,challengeCandidates,jsdScriptPages);
                 console.log('NETWORK_SAFETY_RESULT '+JSON.stringify({
                   observedWriteAttempts:writeRequests.length,
                   blockedCloudflareChallengeAttempts:safety.cloudflare.length,
