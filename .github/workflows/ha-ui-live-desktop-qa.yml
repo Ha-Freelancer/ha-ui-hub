@@ -28,6 +28,24 @@ jobs:
             const readMethods=new Set(['GET','HEAD','OPTIONS']);
             // Diagnostic labels only: never exempt a request from the write guard.
             const diagnosticPaths=new Set(['/cdn-cgi/rum','/cdn-cgi/beacon','/analytics','/telemetry','/beacon','/collect','/api/analytics','/api/telemetry','/api/events','/auth/v1/token','/auth/v1/signup','/auth/v1/verify','/auth/v1/logout','/auth/v1/otp','/auth/v1/recover','/auth/v1/resend','/auth/v1/user']);
+            // Reveal only recognised public route words; redact every unknown segment.
+            // Never log raw URLs, query strings, fragments, credentials, headers or bodies.
+            const routeWords=new Set('api auth v1 v2 v3 v4 analytics telemetry metrics metric events event eventlog logs log logging browser client web site sites openai oai appgen cloudflare cf cdn cgi rum beacon collect collector ingest report reports reporting page pageview pageviews view views visit visits session sessions tracking tracker track stats ping pulse heartbeat performance perf vitals insights runtime script scripts static asset assets js javascript bundle data monitoring monitor sentry error errors measurement measure engagement navigation load debug csp security well known host hosting platform record records send submit request requests signup signin login logout token verify otp recover resend user users checkout payment payments paypal stripe account accounts config consent pixel public internal post'.split(' '));
+            const appScripts=new Set(['app.js','theme.js','icons.js','grid-system.js','auto-layout.js','breakpoints.js','sticky-header.js','live-chat.js','account.js','ha-auth-config.js']);
+            function safePath(url){
+              try{
+                const p=new URL(url);
+                if(diagnosticPaths.has(p.pathname))return p.pathname;
+                if(p.origin!=='https://www.hafreelancer.co.uk')return '[external path redacted]';
+                if(p.pathname==='/')return p.pathname;
+                return p.pathname.split('/').map(segment=>{
+                  if(!segment)return '';
+                  if(appScripts.has(segment))return segment;
+                  const words=segment.toLowerCase().split(/[._-]+/).filter(Boolean);
+                  return /^[a-zA-Z0-9._-]{1,64}$/.test(segment)&&words.length&&words.every(word=>routeWords.has(word))?segment:'[redacted]';
+                }).join('/');
+              }catch{return '[invalid URL]';}
+            }
             let phase='setup';
             await context.route('**/*',async route=>{
               const request=route.request(),method=request.method().toUpperCase();
@@ -37,7 +55,7 @@ jobs:
               try{
                 const target=new URL(request.url());
                 origin=target.origin;
-                if(diagnosticPaths.has(target.pathname))endpoint=target.pathname;
+                endpoint=safePath(request.url());
               }catch{}
               const blocked={method,origin,endpoint,resourceType:request.resourceType(),phase};
               writeRequests.push(blocked);
@@ -45,6 +63,17 @@ jobs:
               return route.abort('blockedbyclient');
             });
             const page=await context.newPage();
+            // Chromium initiator attribution: inspect only the public source path and line.
+            const cdp=await context.newCDPSession(page);
+            await cdp.send('Network.enable');
+            cdp.on('Network.requestWillBeSent',event=>{
+              if(readMethods.has(event.request.method.toUpperCase()))return;
+              const frames=(event.initiator?.stack?.callFrames||[]).slice(0,5).map(frame=>({
+                source:frame.url?safePath(frame.url):'[inline or anonymous]',
+                line:Number.isInteger(frame.lineNumber)?frame.lineNumber+1:null
+              }));
+              console.log('WRITE_INITIATOR '+JSON.stringify({endpoint:safePath(event.request.url),type:event.initiator?.type||'unknown',frames,phase}));
+            });
             page.setDefaultTimeout(12000);
             page.on('pageerror',e=>errors.push(e.message));
             const L=s=>page.locator(s);
