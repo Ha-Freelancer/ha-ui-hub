@@ -1,0 +1,177 @@
+name: Ha UI live desktop browser QA
+on:
+  push:
+    branches: [feature/ha-ui-website-v35]
+    paths: [.github/workflows/ha-ui-live-desktop-qa.yml]
+permissions: {}
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install pinned Playwright and Chromium
+        run: |
+          mkdir -p "$RUNNER_TEMP/ha-ui-desktop-qa"
+          cd "$RUNNER_TEMP/ha-ui-desktop-qa"
+          npm install --ignore-scripts --no-save --package-lock=false playwright@1.62.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Test live public desktop layout and interactions
+        run: |
+          cd "$RUNNER_TEMP/ha-ui-desktop-qa"
+          cat > qa.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const context=await browser.newContext({viewport:{width:2560,height:1600},screen:{width:2560,height:1600},deviceScaleFactor:1,serviceWorkers:'block'});
+            const writeRequests=[],errors=[],results=[];
+            await context.route('**/*',async route=>{
+              const method=route.request().method();
+              if(!['GET','HEAD','OPTIONS'].includes(method)){writeRequests.push(method);return route.abort();}
+              return route.continue();
+            });
+            const page=await context.newPage();
+            page.setDefaultTimeout(12000);
+            page.on('pageerror',e=>errors.push(e.message));
+            const L=s=>page.locator(s);
+            const check=async (name,fn)=>{
+              try{await fn();results.push({name,pass:true});console.log('PASS '+name);}
+              catch(e){results.push({name,pass:false});console.log('FAIL '+name+': '+e.message);}
+            };
+            const url='https://www.hafreelancer.co.uk/';
+            const fits=async s=>{
+              const l=L(s);await l.scrollIntoViewIfNeeded();
+              const b=await l.boundingBox();
+              assert.ok(b&&b.width>0&&b.x>=-1&&b.x+b.width<=2561,s+' outside desktop width');
+            };
+            try{
+              await check('HTTPS public homepage',async()=>{
+                const r=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
+                assert.equal(r.status(),200);
+                assert.match(await page.title(),/Ha UI/);
+              });
+              await check('2560 x 1600 viewport and no page overflow',async()=>{
+                const m=await page.evaluate(()=>({w:innerWidth,h:innerHeight,client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+                console.log(JSON.stringify(m));assert.equal(m.w,2560);assert.equal(m.h,1600);assert.ok(m.scroll<=m.client+1);
+                await fits('#home');
+              });
+              await check('Desktop header navigation',async()=>{
+                for(const hash of ['library','blog','home']){
+                  await L('header nav a[href="#'+hash+'"]').click();
+                  await page.waitForURL('**/#'+hash);
+                  assert.ok(await L('#'+hash).isVisible());
+                }
+              });
+              await check('Desktop sidebar navigation',async()=>{
+                await L('#siteSidebar a[href="#live-chat"]').click();
+                await page.waitForURL('**/#live-chat');assert.ok(await L('#live-chat').isVisible());
+                await L('#siteSidebar a[href="#library"]').click();
+                await page.waitForURL('**/#library');
+              });
+              await check('Theme toggle and reload persistence',async()=>{
+                const before=await L('#themeToggle').getAttribute('aria-checked');
+                await L('#themeToggle').click();
+                const after=await L('#themeToggle').getAttribute('aria-checked');
+                assert.notEqual(after,before);
+                await page.reload({waitUntil:'domcontentloaded'});
+                assert.equal(await L('#themeToggle').getAttribute('aria-checked'),after);
+                await L('#themeToggle').click();
+                assert.equal(await L('#themeToggle').getAttribute('aria-checked'),before);
+              });
+              await check('Design token control and reset',async()=>{
+                await L('#reset').click();
+                const start=await L('#primary').inputValue();
+                await L('#primary').fill('#123456');
+                assert.match(await L('#primaryValue').innerText(),/123456/i);
+                assert.match(await L('#tokens').innerText(),/123456/i);
+                await L('#reset').click();
+                assert.equal(await L('#primary').inputValue(),start);
+              });
+              await check('Playground desktop and mobile preview switches',async()=>{
+                await L('#mobile').click();assert.equal(await L('#mobile').getAttribute('aria-pressed'),'true');
+                await L('#desktop').click();assert.equal(await L('#desktop').getAttribute('aria-pressed'),'true');
+              });
+              await check('Component filter and local form validation',async()=>{
+                await L('[data-filter="inputs"]').click();
+                assert.ok(await L('#component-inputs').isVisible());
+                assert.ok(!(await L('#component-buttons').isVisible()));
+                await L('#demoEmail').fill('invalid');
+                await L('#componentForm button[type="submit"]').click();
+                assert.equal(await L('#demoEmail').getAttribute('aria-invalid'),'true');
+                await L('#demoEmail').fill('qa@example.invalid');
+                await L('#componentForm button[type="submit"]').click();
+                assert.equal(await L('#demoEmail').getAttribute('aria-invalid'),'false');
+                await L('[data-filter="all"]').click();
+              });
+              await check('Icon search and detail dialog',async()=>{
+                await L('#iconGrid .icon-tile').first().waitFor({timeout:20000});
+                await L('#iconQuery').fill('home');
+                await L('#iconSearchForm button[type="submit"]').click();
+                const tile=L('#iconGrid .icon-tile[data-icon-id*="home"]').first();
+                await tile.waitFor();await tile.click();
+                assert.ok(await L('#iconDialog').isVisible());
+                await L('#closeIconDialog').click();assert.ok(!(await L('#iconDialog').isVisible()));
+                await L('#iconClear').click();
+              });
+              await check('Auto Layout direction and reset',async()=>{
+                await L('#alDirection').selectOption('column');
+                assert.equal(await L('#alDirection').inputValue(),'column');
+                assert.match(await L('#alCss').innerText(),/flex-direction:\s*column/);
+                await L('#resetAutoLayout').click();assert.equal(await L('#alDirection').inputValue(),'auto');
+              });
+              await check('Breakpoint current viewport and rotate',async()=>{
+                await L('#bpCurrent').click();
+                assert.equal(await L('#bpWidth').inputValue(),'2560');
+                assert.equal(await L('#bpHeight').inputValue(),'1600');
+                await L('#bpRotate').click();
+                assert.equal(await L('#bpWidth').inputValue(),'1600');
+                assert.equal(await L('#bpHeight').inputValue(),'2560');await L('#bpReset').click();
+              });
+              await check('Grid device preset and reset',async()=>{
+                await L('[data-grid-device="imac"]').click();
+                assert.match(await L('#gridDeviceLabel').innerText(),/2560/);
+                await L('[data-grid-device="iphone"]').click();
+                assert.match(await L('#gridDeviceLabel').innerText(),/390/);
+                await L('#resetGrid').click();
+              });
+              await check('Shadow controls and reset',async()=>{
+                await L('#shadowSystemDepth').fill('30');
+                assert.match(await L('#shadowSystemDepthValue').innerText(),/30px/);
+                await L('#resetShadows').click();
+                assert.match(await L('#shadowSystemDepthValue').innerText(),/24px/);
+              });
+              await check('Account form layout and social buttons removed',async()=>{
+                for(const s of ['#haSignupForm','#haSigninForm']){
+                  for(const field of await L(s+' input:visible').all()){
+                    await field.scrollIntoViewIfNeeded();const b=await field.boundingBox();
+                    assert.ok(b&&b.width>0&&b.x>=-1&&b.x+b.width<=2561);
+                  }
+                  assert.ok(await L(s+' button[type=submit]').isVisible());
+                }
+                assert.equal(await L('[data-auth-provider]:visible').count(),0);
+                assert.equal(await L('#haVerifyCode').getAttribute('maxlength'),'6');
+              });
+              await check('Demo chat message, keyboard and reset',async()=>{
+                assert.match(await L('.ha-chat-privacy').innerText(),/design demo|demo/i);
+                for(const s of ['#haChatInput','#haChatPlus','#haChatCamera','#haChatSend'])await fits(s);
+                assert.ok(await L('#haChatSend').isDisabled());
+                await L('#haChatInput').fill('Hello QA');await L('#haChatInput').press('Enter');
+                await L('#haChatMessages').getByText('Hello QA',{exact:true}).waitFor();
+                await L('#haChatMessages').getByText('Hello! Welcome to Ha UI. What would you like to explore today?',{exact:true}).waitFor();
+                await L('#haChatReset').click();assert.equal(await L('#haChatMessages .ha-chat-row').count(),1);
+              });
+              await check('Chat attachment and camera menu',async()=>{
+                await L('#haChatPlus').click();assert.ok(await L('#haChatAttachMenu').isVisible());
+                await L('#haChatPlus').click();assert.ok(!(await L('#haChatAttachMenu').isVisible()));
+                await L('#haChatCamera').click();assert.ok(await L('#haChatAttachMenu').isVisible());
+                await L('#haChatCamera').click();assert.ok(!(await L('#haChatAttachMenu').isVisible()));
+              });
+              await check('No website JavaScript exceptions',async()=>assert.deepEqual(errors,[]));
+              await check('No outbound write requests attempted',async()=>assert.deepEqual(writeRequests,[]));
+              const failed=results.filter(x=>!x.pass);
+              console.log('DESKTOP_QA_RESULT '+JSON.stringify({passed:results.length-failed.length,failed:failed.length,failures:failed.map(x=>x.name),viewport:'2560x1600',engine:'Chromium',browserVersion:browser.version()}));
+              if(failed.length)process.exitCode=1;
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node qa.cjs
