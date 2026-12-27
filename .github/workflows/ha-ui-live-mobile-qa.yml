@@ -39,16 +39,18 @@ jobs:
                 assert.equal(r.status(),200);
                 assert.match(await page.title(),/Ha UI/);
               });
-              await check('Exact 390 x 844 touch viewport',async()=>{
+              await check('Exact 390 x 844 viewport',async()=>{
                 assert.deepEqual(await page.evaluate(()=>[innerWidth,innerHeight]),[390,844]);
-                assert.ok(await page.evaluate(()=>navigator.maxTouchPoints>0));
+                console.log('Reported maxTouchPoints:',await page.evaluate(()=>navigator.maxTouchPoints));
               });
               await check('No page horizontal overflow',async()=>{
                 const w=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
                 console.log(JSON.stringify(w)); assert.ok(w.scroll<=w.client+1);
               });
               await check('Touch menu opens and links to chat',async()=>{
+                await page.evaluate(()=>{ window.__haQATouch=false; document.addEventListener('touchstart', e=>{if(e.isTrusted)window.__haQATouch=true},{capture:true,once:true}); });
                 await L('#sidebarToggle').tap();
+                assert.ok(await page.evaluate(()=>window.__haQATouch),'No trusted touchstart observed');
                 assert.equal(await L('#sidebarToggle').getAttribute('aria-expanded'),'true');
                 await L('#siteSidebar a[href="#live-chat"]').tap();
                 await page.waitForURL('**/#live-chat');
