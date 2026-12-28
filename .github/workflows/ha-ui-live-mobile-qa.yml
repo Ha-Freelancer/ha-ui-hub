@@ -185,6 +185,67 @@ jobs:
                 assert.equal(await L('[data-auth-provider]:visible').count(),0);
               });
               await check('Six digit verification field',async()=>{assert.equal(await L('#haVerifyCode').getAttribute('maxlength'),'6')});
+              await check('Icon library touch navigation and catalogue loading',async()=>{
+                await L('#sidebarToggle').tap();
+                assert.equal(await L('#sidebarToggle').getAttribute('aria-expanded'),'true');
+                await L('#siteSidebar a[href="#icon-library"]').tap();
+                await page.waitForURL('**/#icon-library');
+                assert.equal(await L('#sidebarToggle').getAttribute('aria-expanded'),'false');
+                await L('#iconQuery').scrollIntoViewIfNeeded();
+                try{
+                  await L('#iconGrid .icon-tile').first().waitFor({state:'visible',timeout:25000});
+                  await L('#iconGrid .icon-tile').first().scrollIntoViewIfNeeded();
+                  await page.waitForFunction(()=>{
+                    const img=document.querySelector('#iconGrid .icon-tile img');
+                    return Boolean(img&&!img.hidden&&img.complete&&img.naturalWidth>0);
+                  },null,{timeout:15000});
+                }catch(e){
+                  const state=await page.evaluate(()=>({status:document.getElementById('iconResults')?.textContent||'',tiles:document.querySelectorAll('#iconGrid .icon-tile').length}));
+                  console.log('ICON_LOAD_STATE '+JSON.stringify(state));throw e;
+                }
+              });
+              await check('Icon library 390px layout and image rendering',async()=>{
+                for(const s of ['#iconQuery','#iconSearchForm button[type="submit"]','#iconSet','#iconGrid .icon-tile >> nth=0']){
+                  const l=L(s);await l.scrollIntoViewIfNeeded();
+                  const b=await l.boundingBox();
+                  assert.ok(b&&b.width>0&&b.x>=-1&&b.x+b.width<=391,s+' outside viewport');
+                }
+                const w=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+                assert.ok(w.scroll<=w.client+1,'Icon section causes horizontal page overflow');
+              });
+              await check('Icon library touch search and matching result',async()=>{
+                await L('#iconSet').selectOption('lucide');
+                await L('#iconQuery').fill('home');
+                await L('#iconSearchForm button[type="submit"]').tap();
+                const tile=L('#iconGrid .icon-tile[data-icon-id*="home"]').first();
+                await tile.waitFor({state:'visible',timeout:20000});
+                const ids=await L('#iconGrid .icon-tile').evaluateAll(els=>els.map(e=>e.dataset.iconId));
+                assert.ok(ids.length>0&&ids.every(id=>id.includes('home')));
+              });
+              await check('Icon details touch dialog and preview',async()=>{
+                const tile=L('#iconGrid .icon-tile[data-icon-id*="home"]').first();
+                const id=await tile.getAttribute('data-icon-id');
+                await tile.tap();
+                await L('#iconDialog').waitFor({state:'visible'});
+                assert.equal(await L('#iconDetailId').innerText(),id);
+                await page.waitForFunction(()=>{
+                  const img=document.getElementById('iconDetailImage');
+                  return Boolean(img&&img.complete&&img.naturalWidth>0);
+                },null,{timeout:15000});
+                const b=await L('#iconDialog').boundingBox();
+                assert.ok(b&&b.width>0&&b.x>=-1&&b.x+b.width<=391,'Icon dialog outside mobile viewport');
+                await L('#closeIconDialog').tap();
+                assert.ok(!(await L('#iconDialog').isVisible()));
+              });
+              await check('Icon empty search and clear recovery',async()=>{
+                await L('#iconQuery').fill('haqaunlikelynomatchxyz123');
+                await L('#iconSearchForm button[type="submit"]').tap();
+                await page.waitForFunction(()=>document.getElementById('iconResults').textContent.includes('No matching icons'));
+                assert.equal(await L('#iconGrid .icon-tile').count(),0);
+                await L('#iconClear').tap();
+                await L('#iconGrid .icon-tile').first().waitFor({state:'visible',timeout:20000});
+                assert.equal(await L('#iconQuery').inputValue(),'');
+              });
               await check('No website JavaScript exceptions',async()=>assert.deepEqual(errors,[]));
               phase='teardown';
               await context.close();
