@@ -1,0 +1,133 @@
+name: Ha UI v35 - browser QA
+on:
+  push:
+    branches:
+      - feature/ha-ui-website-v35
+    paths:
+      - '.github/workflows/browser-tests-v35.yml'
+      - 'website-v35/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-tests:
+    name: Browser QA - ${{ matrix.device }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [Desktop, 'iPhone 15']
+    env:
+      QA_DEVICE: ${{ matrix.device }}
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install Chromium and Playwright
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ha-qa-env"
+          "$RUNNER_TEMP/ha-qa-env/bin/pip" install 'playwright==1.51.0'
+          "$RUNNER_TEMP/ha-qa-env/bin/python" -m playwright install --with-deps chromium
+      - name: Existing authentication unit tests (mocked)
+        working-directory: website-v35
+        run: node --test tests/account-auth.test.cjs
+      - name: Run isolated local preview and browser smoke tests
+        run: |
+          "$RUNNER_TEMP/ha-qa-env/bin/python" - <<'PYTHON'
+          from pathlib import Path
+          from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+          from functools import partial
+          from threading import Thread
+          from playwright.sync_api import sync_playwright,expect
+          from urllib.parse import urlsplit
+          import json, os
+          root=Path.cwd()/'website-v35'/'dist'
+          class Quiet(SimpleHTTPRequestHandler):
+           def log_message(self,*args):pass
+          s=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root)))
+          Thread(target=s.serve_forever,daemon=True).start()
+          base=f'http://127.0.0.1:{s.server_port}'
+          results=[]
+          def check(name,fn):
+           try: fn(); results.append((name,'PASS')); print('PASS',name,flush=True)
+           except Exception as e: results.append((name,'FAIL')); print('FAIL',name,str(e)[:600],flush=True)
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(headless=True)
+           for label,size in [('Desktop',{'width':1440,'height':900}),('iPhone 15',{'width':390,'height':844})]:
+            if label!=os.environ['QA_DEVICE']: continue
+            c=b.new_context(viewport=size, is_mobile=(label=='iPhone 15'),has_touch=(label=='iPhone 15'),permissions=['clipboard-read','clipboard-write'])
+            external=[]; errors=[]; bad=[]; failed=[]
+            def guard(r):
+             if r.request.url.startswith(base+'/'):r.continue_()
+             else:external.append(urlsplit(r.request.url).hostname);r.abort()
+            c.route('**/*',guard)
+            p=c.new_page()
+            p.on('pageerror',lambda e:errors.append(str(e)))
+            p.on('response',lambda r:bad.append((r.status,urlsplit(r.url).path)) if r.url.startswith(base) and r.status>=400 else None)
+            p.on('requestfailed',lambda r:failed.append(urlsplit(r.url).path) if r.url.startswith(base) else None)
+            response=p.goto(base+'/',wait_until='load')
+            assert response and response.ok, 'Local preview did not load'
+            print('Local preview: HTTP',response.status,flush=True)
+            L=p.locator
+            def click(s):L(s).click(timeout=8000)
+            def eq(s,val):expect(L(s)).to_have_value(str(val),timeout=3000)
+            def load():expect(L('h1')).to_contain_text('Welcome to Ha UI')
+            def nav():
+             expect(L('#home')).to_be_visible()
+             assert p.evaluate('Array.from(document.querySelectorAll("a[href^=\\"#\\"]")).filter(a=>a.getAttribute("href").length>1).every(a=>document.getElementById(a.getAttribute("href").slice(1)))')
+            def responsive():
+             dimensions=p.evaluate('({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
+             assert dimensions['scroll']<=dimensions['width']+1,str(dimensions)
+            def theme():
+             initial=L('#themeToggle').get_attribute('aria-checked')
+             click('#themeToggle');assert L('#themeToggle').get_attribute('aria-checked')!=initial
+             click('#themeToggle');assert L('#themeToggle').get_attribute('aria-checked')==initial
+            def preview():
+             click('#mobile');expect(L('#mobile')).to_have_attribute('aria-pressed','true');click('#desktop');expect(L('#desktop')).to_have_attribute('aria-pressed','true')
+            def tokens():
+             L('#primary').evaluate("e=>{e.value='#123456';e.dispatchEvent(new Event('input',{bubbles:true}))}")
+             L('#format').select_option('json');d=json.loads(L('#tokens').inner_text());assert d['primary'].lower()=='#123456'
+             click('#reset');eq('#primary','#7271fb')
+            def filters():
+             click('[data-filter="buttons"]');expect(L('#component-cards')).to_be_hidden();click('[data-filter="all"]');expect(L('#component-cards')).to_be_visible()
+            def form():
+             L('#demoEmail').fill('invalid');click('#componentForm button[type="submit"]');assert L('#demoEmail').get_attribute('aria-invalid')=='true' or bool(L('#demoEmailMessage').inner_text().strip())
+             L('#demoEmail').fill('qa@example.invalid');click('#componentForm button[type="submit"]');assert L('#demoEmail').get_attribute('aria-invalid')!='true'
+            def icon():
+             p.evaluate('document.getElementById("icon-library").scrollIntoView()')
+             expect(L('#iconGrid button').first).to_be_visible(timeout=15000)
+             L('#iconSet').select_option('lucide')
+             expect(L('#iconGrid button').first).to_be_visible(timeout=15000)
+             L('#iconQuery').fill('home');click('#iconSearchForm button[type="submit"]');expect(L('#iconGrid button').first).to_be_visible(timeout=15000)
+             L('#iconGrid button').first.click(timeout=8000);expect(L('#iconDialog')).to_be_visible()
+             click('#saveIcon');expect(L('#saveIcon')).to_have_attribute('aria-pressed','true');click('#closeIconDialog')
+             click('#iconClear');expect(L('#iconGrid button').first).to_be_visible(timeout=8000)
+             click('#iconNext');expect(L('#iconPage')).to_contain_text('Page 2')
+            def auto():
+             L('#alDirection').select_option('column');eq('#alDirection','column');click('#resetAutoLayout')
+            def bp():
+             L('#bpWidth').fill('390');L('#bpWidth').dispatch_event('change')
+             L('#bpHeight').fill('844');L('#bpHeight').dispatch_event('change')
+             click('#bpRotate');eq('#bpWidth',844);eq('#bpHeight',390);click('#bpReset')
+            def grid():
+             L('#gridColumns').evaluate("e=>{e.value='8';e.dispatchEvent(new Event('input',{bubbles:true}))}");expect(L('#gridColumnsValue')).to_have_text('8');click('#resetGrid');expect(L('#gridColumnsValue')).to_have_text('12')
+            def shadow():
+             L('#shadowSystemDepth').evaluate("e=>{e.value='30';e.dispatchEvent(new Event('input',{bubbles:true}))}");eq('#shadow','30');click('#resetShadows');eq('#shadow','24')
+            def auth_invalid():
+             click('#haSignupSubmit');expect(L('#haSignupStatus')).to_contain_text('Complete all required')
+             L('#haVerifyProject').select_option('legacy');expect(L('#haVerifyCode')).to_have_attribute('maxlength','8');L('#haVerifyProject').select_option('current');expect(L('#haVerifyCode')).to_have_attribute('maxlength','6')
+            def chat():
+             expect(L('#haChatSend')).to_be_disabled();L('#haChatInput').fill('QA local message');click('#haChatSend');expect(L('#haChatMessages')).to_contain_text('QA local message');click('#haChatReset');expect(L('#haChatMessages')).not_to_contain_text('QA local message')
+            for name,fn in [('page load',load),('navigation anchor integrity',nav),('no horizontal overflow',responsive),('theme toggle',theme),('desktop/mobile playground switch',preview),('design tokens/reset',tokens),('component filters',filters),('contact demo validation',form),('local icon search/details/save/pagination',icon),('auto layout controls',auto),('breakpoint rotate/reset',bp),('grid adjustment/reset',grid),('shadow synchronization/reset',shadow),('invalid signup and legacy code length',auth_invalid),('local chat send/reset',chat)]:
+             check(label+' '+name,fn)
+            check(label+' no uncaught JS errors',lambda: (_ for _ in ()).throw(AssertionError(str(errors))) if errors else None)
+            check(label+' no failed local requests',lambda: (_ for _ in ()).throw(AssertionError(str(bad+failed))) if bad or failed else None)
+            print(label,'blocked external hosts:',sorted(set(external)),flush=True)
+            c.close()
+           b.close()
+          print('BROWSER TOTAL',len(results),'PASS',sum(r[1]=='PASS' for r in results),'FAIL',sum(r[1]=='FAIL' for r in results))
+          s.shutdown()
+          if any(result=='FAIL' for _,result in results): raise SystemExit(1)
+          PYTHON

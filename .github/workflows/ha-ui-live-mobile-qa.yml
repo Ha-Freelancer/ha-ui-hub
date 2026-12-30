@@ -1,0 +1,268 @@
+name: Ha UI live iPhone viewport QA
+on:
+  push:
+    branches: [feature/ha-ui-website-v35]
+    paths: [.github/workflows/ha-ui-live-mobile-qa.yml]
+permissions: {}
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install pinned Playwright and WebKit
+        run: |
+          mkdir -p "$RUNNER_TEMP/ha-ui-qa"
+          cd "$RUNNER_TEMP/ha-ui-qa"
+          npm install --ignore-scripts --no-save --package-lock=false playwright@1.62.1
+          ./node_modules/.bin/playwright install --with-deps webkit
+      - name: Test public website with iPhone 15 WebKit viewport
+        run: |
+          cd "$RUNNER_TEMP/ha-ui-qa"
+          cat > qa.cjs <<'JS'
+          const {webkit, devices} = require('playwright');
+          const assert = require('node:assert/strict');
+          (async () => {
+            const browser = await webkit.launch({headless:true});
+            const context = await browser.newContext({...devices['iPhone 15'], viewport:{width:390,height:844}, screen:{width:390,height:844}, serviceWorkers:'block'});
+            const errors = [], failures = [], writeRequests=[];
+            let passed=0;
+            const challengeCandidates=new WeakMap(),jsdScriptPages=new WeakSet();
+            const readMethods=new Set(['GET','HEAD','OPTIONS']);
+            // Diagnostic labels only: never exempt a request from the write guard.
+            const diagnosticPaths=new Set(['/cdn-cgi/rum','/cdn-cgi/beacon','/analytics','/telemetry','/beacon','/collect','/api/analytics','/api/telemetry','/api/events','/auth/v1/token','/auth/v1/signup','/auth/v1/verify','/auth/v1/logout','/auth/v1/otp','/auth/v1/recover','/auth/v1/resend','/auth/v1/user']);
+            // Reveal only recognised public route words; redact every unknown segment.
+            // Never log raw URLs, query strings, fragments, credentials, headers or bodies.
+            const routeWords=new Set('api auth v1 v2 v3 v4 analytics telemetry metrics metric events event eventlog logs log logging browser client web site sites openai oai appgen cloudflare cf cdn cgi challenge jsd rum beacon collect collector ingest report reports reporting page pageview pageviews view views visit visits session sessions tracking tracker track stats ping pulse heartbeat performance perf vitals insights runtime script scripts static asset assets js javascript bundle data monitoring monitor sentry error errors measurement measure engagement navigation load debug csp security well known host hosting platform record records send submit request requests signup signin login logout token verify otp recover resend user users checkout payment payments paypal stripe account accounts config consent pixel public internal post'.split(' '));
+            const appScripts=new Set(['app.js','theme.js','icons.js','grid-system.js','auto-layout.js','breakpoints.js','sticky-header.js','live-chat.js','account.js','ha-auth-config.js']);
+            function safePath(url){
+              try{
+                const p=new URL(url);
+                if(diagnosticPaths.has(p.pathname))return p.pathname;
+                if(p.origin!=='https://www.hafreelancer.co.uk')return '[external path redacted]';
+                if(p.pathname==='/')return p.pathname;
+                return p.pathname.split('/').map(segment=>{
+                  if(!segment)return '';
+                  if(appScripts.has(segment))return segment;
+                  const words=segment.toLowerCase().split(/[._-]+/).filter(Boolean);
+                  return /^[a-zA-Z0-9._-]{1,64}$/.test(segment)&&words.length&&words.every(word=>routeWords.has(word))?segment:'[redacted]';
+                }).join('/');
+              }catch{return '[invalid URL]';}
+            }
+            // WebKit cannot reliably expose the XHR initiator stack. Cloudflare
+            // owns /cdn-cgi/; restrict attribution to its observed JSD POST
+            // route, and require a successful JSD script response on the same page.
+            // All non-read requests, including recognised JSD, are still aborted.
+            const publicOrigin='https://www.hafreelancer.co.uk';
+            function isJsdPost(method,url){
+              try{
+                const u=new URL(url);
+                return method==='POST'&&u.origin===publicOrigin&&!u.username&&!u.password&&!/%(?:2f|5c|2e)/i.test(u.pathname)&&
+                  /^\/cdn-cgi\/challenge-platform\/h\/[bg]\/jsd\/[A-Za-z0-9._~-]+\/[A-Za-z0-9._~%+=:-]+\/[A-Za-z0-9._~%+=:-]+\/[A-Za-z0-9._~%+=:-]+$/.test(u.pathname);
+              }catch{return false;}
+            }
+            function isJsdScript(url){
+              try{
+                const u=new URL(url);
+                return u.origin===publicOrigin&&!u.username&&!u.password&&
+                  /^\/cdn-cgi\/challenge-platform\/(?:h\/[bg]\/)?scripts\/jsd\/(?:[A-Za-z0-9._~-]+\/)?[A-Za-z0-9._~-]+\.js$/.test(u.pathname);
+              }catch{return false;}
+            }
+            function requestPage(request){
+              try{return request.frame().page();}catch{return null;}
+            }
+            function classifyWrites(requests,candidates,scriptPages){
+              const cloudflare=[],unexpected=[];
+              for(const entry of requests){
+                const page=candidates.get(entry);
+                if(entry.aborted&&page&&scriptPages.has(page))cloudflare.push(entry);
+                else unexpected.push(entry);
+              }
+              return {cloudflare,unexpected,allAborted:requests.every(entry=>entry.aborted)};
+            }
+            context.on('response',response=>{
+              try{
+                const request=response.request(),page=requestPage(request);
+                if(page&&request.method()==='GET'&&request.resourceType()==='script'&&
+                  response.status()>=200&&response.status()<300&&isJsdScript(response.url())){
+                  jsdScriptPages.add(page);
+                  console.log('CLOUDFLARE_JSD_SCRIPT '+JSON.stringify({endpoint:safePath(response.url()),status:response.status()}));
+                }
+              }catch{}
+            });
+            let phase='setup';
+            await context.route('**/*',async route=>{
+              const request=route.request(),method=request.method().toUpperCase();
+              if(readMethods.has(method))return route.continue();
+              // Never log query strings, fragments, credentials, headers, or request bodies.
+              let origin='[unknown origin]',endpoint='[unclassified path]';
+              try{
+                const target=new URL(request.url());
+                origin=target.origin;
+                endpoint=safePath(request.url());
+              }catch{}
+              const blocked={method,origin,endpoint,resourceType:request.resourceType(),phase,aborted:false};
+              writeRequests.push(blocked);
+              const candidatePage=blocked.resourceType==='xhr'&&isJsdPost(method,request.url())?requestPage(request):null;
+              if(candidatePage)challengeCandidates.set(blocked,candidatePage);
+              try{
+                await route.abort('blockedbyclient');
+                blocked.aborted=true;
+                console.log('BLOCKED_WRITE '+JSON.stringify(blocked));
+              }catch{
+                // Never continue a write if interception fails. The final check fails closed.
+                console.log('WRITE_ABORT_FAILED '+JSON.stringify(blocked));
+              }
+            });
+            const page = await context.newPage();
+            page.on('pageerror', e=>errors.push(e.message));
+            const check = async (label,fn) => {
+              phase=label;
+              try { await fn(); passed++; console.log('PASS '+label); }
+              catch(e) { failures.push(label); console.log('FAIL '+label+': '+e.message); }
+            };
+            const L = s=>page.locator(s);
+            const root = 'https://www.hafreelancer.co.uk/';
+            try {
+              await check('HTTPS public homepage', async()=> {
+                const r = await page.goto(root,{waitUntil:'domcontentloaded',timeout:30000});
+                assert.equal(r.status(),200);
+                assert.match(await page.title(),/Ha UI/);
+              });
+              await check('Exact 390 x 844 viewport',async()=>{
+                assert.deepEqual(await page.evaluate(()=>[innerWidth,innerHeight]),[390,844]);
+                console.log('Reported maxTouchPoints:',await page.evaluate(()=>navigator.maxTouchPoints));
+              });
+              await check('No page horizontal overflow',async()=>{
+                const w=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+                console.log(JSON.stringify(w)); assert.ok(w.scroll<=w.client+1);
+              });
+              await check('Touch menu opens and links to chat',async()=>{
+                await page.evaluate(()=>{ window.__haQATouch=false; document.addEventListener('touchstart', e=>{if(e.isTrusted)window.__haQATouch=true},{capture:true,once:true}); });
+                await L('#sidebarToggle').tap();
+                assert.ok(await page.evaluate(()=>window.__haQATouch),'No trusted touchstart observed');
+                assert.equal(await L('#sidebarToggle').getAttribute('aria-expanded'),'true');
+                await L('#siteSidebar a[href="#live-chat"]').tap();
+                await page.waitForURL('**/#live-chat');
+                assert.equal(await L('#sidebarToggle').getAttribute('aria-expanded'),'false');
+              });
+              await check('Chat composer fits viewport',async()=>{
+                await L('#haChatInput').scrollIntoViewIfNeeded();
+                for(const s of ['#haChatInput','#haChatPlus','#haChatCamera','#haChatSend']){
+                  const b=await L(s).boundingBox(); assert.ok(b && b.width>0 && b.x>=-1 && b.x+b.width<=391,s+' outside viewport');
+                }
+              });
+              await check('Chat blank protection, text and demo reply',async()=>{
+                assert.ok(await L('#haChatSend').isDisabled());
+                await L('#haChatInput').fill('Hello QA');
+                await L('#haChatSend').tap();
+                await L('#haChatMessages').getByText('Hello QA',{exact:true}).waitFor();
+                await L('#haChatMessages').getByText('Hello! Welcome to Ha UI. What would you like to explore today?',{exact:true}).waitFor();
+                assert.ok(await L('#haChatSend').isDisabled());
+              });
+              await check('Touch attachment and camera menus',async()=>{
+                await L('#haChatPlus').tap();
+                assert.ok(await L('#haChatAttachMenu').isVisible());
+                await L('#haChatPlus').tap();
+                assert.ok(!(await L('#haChatAttachMenu').isVisible()));
+                await L('#haChatCamera').tap();
+                assert.ok(await L('#haChatAttachMenu').isVisible());
+                await L('#haChatCamera').tap();
+              });
+              await check('Chat reset',async()=>{
+                await L('#haChatReset').tap();
+                assert.equal(await L('#haChatMessages .ha-chat-row').count(),1);
+              });
+              await check('Signup and signin controls fit; no OAuth buttons',async()=>{
+                for(const section of ['#sign-up','#sign-in']){
+                  await page.goto(root+section,{waitUntil:'domcontentloaded'});
+                  const fields=L(section+' form input:visible');
+                  assert.ok(await fields.count()>0);
+                  for(const f of await fields.all()){
+                    await f.scrollIntoViewIfNeeded();
+                    const b=await f.boundingBox(); assert.ok(b && b.x>=-1 && b.x+b.width<=391,'field outside viewport');
+                  }
+                }
+                assert.equal(await L('[data-auth-provider]:visible').count(),0);
+              });
+              await check('Six digit verification field',async()=>{assert.equal(await L('#haVerifyCode').getAttribute('maxlength'),'6')});
+              await check('Icon library touch navigation and catalogue loading',async()=>{
+                await L('#sidebarToggle').tap();
+                assert.equal(await L('#sidebarToggle').getAttribute('aria-expanded'),'true');
+                await L('#siteSidebar a[href="#icon-library"]').tap();
+                await page.waitForURL('**/#icon-library');
+                assert.equal(await L('#sidebarToggle').getAttribute('aria-expanded'),'false');
+                await L('#iconQuery').scrollIntoViewIfNeeded();
+                try{
+                  await L('#iconGrid .icon-tile').first().waitFor({state:'visible',timeout:25000});
+                  await L('#iconGrid .icon-tile').first().scrollIntoViewIfNeeded();
+                  await page.waitForFunction(()=>{
+                    const img=document.querySelector('#iconGrid .icon-tile img');
+                    return Boolean(img&&!img.hidden&&img.complete&&img.naturalWidth>0);
+                  },null,{timeout:15000});
+                }catch(e){
+                  const state=await page.evaluate(()=>({status:document.getElementById('iconResults')?.textContent||'',tiles:document.querySelectorAll('#iconGrid .icon-tile').length}));
+                  console.log('ICON_LOAD_STATE '+JSON.stringify(state));throw e;
+                }
+              });
+              await check('Icon library 390px layout and image rendering',async()=>{
+                for(const s of ['#iconQuery','#iconSearchForm button[type="submit"]','#iconSet','#iconGrid .icon-tile >> nth=0']){
+                  const l=L(s);await l.scrollIntoViewIfNeeded();
+                  const b=await l.boundingBox();
+                  assert.ok(b&&b.width>0&&b.x>=-1&&b.x+b.width<=391,s+' outside viewport');
+                }
+                const w=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+                assert.ok(w.scroll<=w.client+1,'Icon section causes horizontal page overflow');
+              });
+              await check('Icon library touch search and matching result',async()=>{
+                await L('#iconSet').selectOption('lucide');
+                await L('#iconQuery').fill('home');
+                await L('#iconSearchForm button[type="submit"]').tap();
+                const tile=L('#iconGrid .icon-tile[data-icon-id*="home"]').first();
+                await tile.waitFor({state:'visible',timeout:20000});
+                const ids=await L('#iconGrid .icon-tile').evaluateAll(els=>els.map(e=>e.dataset.iconId));
+                assert.ok(ids.length>0&&ids.every(id=>id.includes('home')));
+              });
+              await check('Icon details touch dialog and preview',async()=>{
+                const tile=L('#iconGrid .icon-tile[data-icon-id*="home"]').first();
+                const id=await tile.getAttribute('data-icon-id');
+                await tile.tap();
+                await L('#iconDialog').waitFor({state:'visible'});
+                assert.equal(await L('#iconDetailId').innerText(),id);
+                await page.waitForFunction(()=>{
+                  const img=document.getElementById('iconDetailImage');
+                  return Boolean(img&&img.complete&&img.naturalWidth>0);
+                },null,{timeout:15000});
+                const b=await L('#iconDialog').boundingBox();
+                assert.ok(b&&b.width>0&&b.x>=-1&&b.x+b.width<=391,'Icon dialog outside mobile viewport');
+                await L('#closeIconDialog').tap();
+                assert.ok(!(await L('#iconDialog').isVisible()));
+              });
+              await check('Icon empty search and clear recovery',async()=>{
+                await L('#iconQuery').fill('haqaunlikelynomatchxyz123');
+                await L('#iconSearchForm button[type="submit"]').tap();
+                await page.waitForFunction(()=>document.getElementById('iconResults').textContent.includes('No matching icons'));
+                assert.equal(await L('#iconGrid .icon-tile').count(),0);
+                await L('#iconClear').tap();
+                await L('#iconGrid .icon-tile').first().waitFor({state:'visible',timeout:20000});
+                assert.equal(await L('#iconQuery').inputValue(),'');
+              });
+              await check('No website JavaScript exceptions',async()=>assert.deepEqual(errors,[]));
+              phase='teardown';
+              await context.close();
+              await check('No unexpected outbound write attempts; every write intercepted',async()=>{
+                const safety=classifyWrites(writeRequests,challengeCandidates,jsdScriptPages);
+                console.log('NETWORK_SAFETY_RESULT '+JSON.stringify({
+                  observedWriteAttempts:writeRequests.length,
+                  blockedCloudflareChallengeAttempts:safety.cloudflare.length,
+                  unexpectedWriteAttempts:safety.unexpected.length,
+                  allAborted:safety.allAborted
+                }));
+                assert.ok(safety.allAborted,'At least one write was not confirmed aborted');
+                assert.deepEqual(safety.unexpected,[]);
+              });
+              console.log('MOBILE_QA_RESULT '+JSON.stringify({passed,failed:failures.length,failures,viewport:'390x844',engine:'WebKit',browserVersion:browser.version()}));
+              if(failures.length)process.exitCode=1;
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node qa.cjs
